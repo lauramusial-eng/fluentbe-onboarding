@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluentbe — AS-IS User Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f4f3ef;--surface:#fff;--surface2:#efede8;
+  --border:rgba(0,0,0,.07);--border-md:rgba(0,0,0,.13);
+  --text:#181816;--text2:#68675e;--text3:#a09f96;
+  --accent:#1a4fd6;--accent-bg:#e8edfb;
+  --green:#156b3e;--green-bg:#e2f5ec;
+  --amber:#9a5500;--amber-bg:#fdf0d8;
+  --coral:#be3a1a;--coral-bg:#fce9e3;
+  --teal:#0c6464;--teal-bg:#daf2f2;
+  --red:#b52828;--red-bg:#fce8e8;
+  --purple:#4c35b0;--purple-bg:#efedfd;
+  --gray-bg:#ebebeb;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 3px 12px rgba(0,0,0,.04);
+  --shadow-md:0 2px 8px rgba(0,0,0,.1),0 8px 24px rgba(0,0,0,.06);
+  --r:10px;--r-sm:6px;--r-pill:20px;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;font-size:13px}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:256px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-top{padding:18px 16px 14px;border-bottom:1px solid var(--border)}
+.sidebar-top h1{font-size:14px;font-weight:500;letter-spacing:-.02em}
+.sidebar-top p{font-size:10px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+.as-is{display:inline-block;margin-top:6px;font-size:9px;font-weight:500;letter-spacing:.06em;padding:2px 8px;border-radius:var(--r-pill);background:var(--red-bg);color:var(--red);font-family:var(--mono);text-transform:uppercase}
+.sb-scroll{flex:1;overflow-y:auto;padding:12px}
+.sb-scroll::-webkit-scrollbar{width:3px}
+.sb-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.f-label{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;margin-top:14px}
+.f-label:first-child{margin-top:0}
+.pill-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
+.pill{padding:4px 10px;border-radius:var(--r-pill);font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border-md);background:var(--surface);color:var(--text2);transition:all .13s}
+.pill:hover{background:var(--surface2)}
+.pill.on{background:var(--text);color:var(--surface);border-color:var(--text)}
+.pill.b2c.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill.b2b.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.nav-item{padding:7px 10px;border-radius:var(--r-sm);cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .1s}
+.nav-item:hover{background:var(--surface2)}
+.nav-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.nav-name{font-size:11px;flex:1;line-height:1.3}
+.nav-cnt{font-size:10px;color:var(--red);font-family:var(--mono)}
+.leg-row{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.leg-chip{font-size:9px;font-weight:500;padding:2px 6px;border-radius:4px;font-family:var(--mono);white-space:nowrap}
+.leg-desc{font-size:11px;color:var(--text2)}
+.pain-big{font-size:30px;font-weight:300;color:var(--red);letter-spacing:-.04em;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.pain-lbl{font-size:11px;color:var(--text2);margin-top:1px}
+.pain-tog{font-size:11px;color:var(--accent);cursor:pointer;margin-top:6px;text-decoration:underline;text-underline-offset:2px}
+
+/* VIEW TABS */
+.view-tabs{display:flex;gap:2px;padding:10px 12px 0;border-bottom:1px solid var(--border);background:var(--surface)}
+.vtab{flex:1;padding:8px 10px;border:none;background:transparent;font-family:var(--font);font-size:12px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;border-radius:0}
+.vtab:hover{color:var(--text2)}
+.vtab.on{color:var(--text);border-bottom-color:var(--text)}
+
+/* ROADMAP CANVAS */
+.rm-header{margin-bottom:32px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.rm-h1{font-size:24px;font-weight:400;letter-spacing:-.02em;margin-bottom:6px}
+.rm-h2{font-size:13px;color:var(--text2);line-height:1.7;max-width:740px}
+.rm-h2 strong{color:var(--text);font-weight:500}
+
+/* EXEC SUMMARY */
+.exec{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:28px;box-shadow:var(--shadow)}
+.exec-lbl{font-size:10px;font-weight:500;letter-spacing:.1em;color:var(--text3);text-transform:uppercase;margin-bottom:10px;font-family:var(--mono)}
+.exec-problem{font-size:15px;color:var(--text);line-height:1.6;margin-bottom:16px;font-weight:400}
+.exec-problem strong{font-weight:500}
+
+/* COMPACT MATRIX */
+.cmatrix{display:grid;grid-template-columns:110px 1fr 1fr;gap:1px;background:var(--border);border-radius:10px;overflow:hidden;margin-top:14px}
+.cm-cell{background:var(--surface);padding:12px;min-height:90px;display:flex;flex-direction:column;gap:6px}
+.cm-head{background:var(--surface2);font-size:9px;font-weight:500;letter-spacing:.08em;color:var(--text2);text-transform:uppercase;padding:10px 12px;display:flex;align-items:center;font-family:var(--mono)}
+.cm-rowlbl{background:var(--surface2);font-size:9px;font-weight:500;letter-spacing:.08em;color:var(--text2);text-transform:uppercase;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);padding:12px 6px;font-family:var(--mono)}
+.cm-empty{color:var(--text3);font-size:10px;font-family:var(--mono);opacity:.5;padding:6px}
+.cm-chip{background:var(--surface2);border-radius:6px;padding:6px 8px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .12s}
+.cm-chip:hover{background:var(--border)}
+.cm-num{font-size:10px;color:var(--text3);font-family:var(--mono);font-weight:500}
+.cm-name{font-size:11px;font-weight:500;flex:1;line-height:1.3}
+
+/* EPIC CARD (NARRATIVE) */
+.epic-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 26px;margin-bottom:20px;box-shadow:var(--shadow)}
+.ec-top{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.ec-num{font-size:38px;font-weight:300;color:var(--text3);letter-spacing:-.04em;line-height:1;font-family:var(--mono)}
+.ec-titleblock{flex:1;padding-top:4px}
+.ec-title{font-size:18px;font-weight:500;letter-spacing:-.02em;line-height:1.3;margin-bottom:4px}
+.ec-tldr{font-size:13px;color:var(--text2);line-height:1.6;margin-top:8px;font-style:italic}
+.ec-badges{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ec-badge{font-size:9px;font-weight:500;padding:3px 9px;border-radius:var(--r-pill);font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.bg-quick{background:var(--green-bg);color:var(--green)}
+.bg-strategic{background:var(--accent-bg);color:var(--accent)}
+.bg-ambitious{background:var(--purple-bg);color:var(--purple)}
+
+/* STORY SECTIONS */
+.ec-story{display:grid;grid-template-columns:140px 1fr;gap:14px;padding:12px 0;border-bottom:1px dashed var(--border)}
+.ec-story:last-of-type{border-bottom:none}
+.ec-story-lbl{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);font-family:var(--mono);padding-top:2px}
+.ec-story-val{font-size:13px;color:var(--text);line-height:1.65}
+.ec-story-val strong{font-weight:500;background:#fef5c3;padding:0 3px;border-radius:3px}
+
+/* ONE NUMBER highlight */
+.ec-hero{background:var(--accent-bg);border-left:3px solid var(--accent);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:12px 14px;margin:14px 0}
+.ec-hero-lbl{font-size:9px;font-weight:500;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;margin-bottom:4px;font-family:var(--mono)}
+.ec-hero-val{font-size:14px;color:var(--text);line-height:1.5;font-weight:500}
+
+/* ROLE FOCUS */
+.ec-roles{margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.ec-roles-lbl{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;font-family:var(--mono)}
+.role-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--border)}
+.role-row:last-child{border-bottom:none}
+.role-tag{font-size:10px;font-weight:500;padding:2px 8px;border-radius:var(--r-pill);height:22px;display:inline-flex;align-items:center;flex-shrink:0;font-family:var(--mono);letter-spacing:.05em}
+.rt-ceo{background:#fce9e3;color:var(--coral)}
+.rt-cto{background:var(--purple-bg);color:var(--purple)}
+.rt-po{background:var(--teal-bg);color:var(--teal)}
+.role-text{font-size:12px;color:var(--text2);line-height:1.6;flex:1}
+
+/* INITIATIVES COMPACT */
+.ec-inits{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.ec-inits-lbl{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;font-family:var(--mono)}
+.ec-init{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12px;color:var(--text2)}
+.ec-init-n{font-size:10px;color:var(--text3);font-family:var(--mono);min-width:22px}
+.ec-init-t{font-size:8px;padding:1px 6px;border-radius:3px;font-weight:500;font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase;margin-left:auto}
+.t-quick{background:var(--green-bg);color:var(--green)}
+.t-strategic{background:var(--accent-bg);color:var(--accent)}
+.t-ambitious{background:var(--purple-bg);color:var(--purple)}
+.t-fill{background:var(--surface2);color:var(--text2)}
+
+/* NAV EPIC */
+.nav-epic{padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:2px;transition:background .12s}
+.nav-epic:hover{background:var(--surface2)}
+.nav-epic-num{font-size:10px;color:var(--text3);font-family:var(--mono);min-width:18px;font-weight:500}
+.nav-epic-nm{font-size:11px;flex:1;line-height:1.3}
+
+/* SEQUENCE */
+.seq-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 22px;margin-top:28px;margin-bottom:40px;box-shadow:var(--shadow)}
+.seq-title{font-size:15px;font-weight:500;margin-bottom:4px;letter-spacing:-.01em}
+.seq-sub{font-size:11px;color:var(--text3);margin-bottom:14px;font-family:var(--mono)}
+.seq-step{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--border)}
+.seq-step:last-child{border-bottom:none}
+.seq-num{font-size:20px;font-weight:300;color:var(--text3);font-family:var(--mono);letter-spacing:-.02em;min-width:32px}
+.seq-body{flex:1}
+.seq-name{font-size:13px;font-weight:500;margin-bottom:2px}
+.seq-why{font-size:11px;color:var(--text2);line-height:1.5}
+
+/* ROLE FILTER HIDE */
+.role-row.hidden{display:none}
+
+/* MAIN */
+.main{flex:1;overflow:auto;padding:28px 32px}
+.main::-webkit-scrollbar{width:6px;height:6px}
+.main::-webkit-scrollbar-thumb{background:var(--border-md);border-radius:3px}
+
+/* SECTION */
+.jsec{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);margin-bottom:20px;overflow:hidden}
+.jsec-head{display:flex;align-items:center;gap:10px;padding:14px 18px 12px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
+.jsec-head:hover{background:var(--surface2)}
+.caret{font-size:9px;color:var(--text3);transition:transform .18s}
+.caret.open{transform:rotate(90deg)}
+.sec-tag{font-size:9px;font-weight:500;padding:2px 7px;border-radius:var(--r-pill);font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.s-b2c{background:var(--accent-bg);color:var(--accent)}
+.s-b2b{background:var(--teal-bg);color:var(--teal)}
+.s-cross{background:var(--red-bg);color:var(--red)}
+.sec-name{font-size:13px;font-weight:500;flex:1}
+.sec-pain{font-size:9px;font-weight:500;padding:2px 7px;border-radius:var(--r-pill);font-family:var(--mono);background:var(--red-bg);color:var(--red)}
+.jsec-body{padding:16px 18px 18px}
+.jsec-body.collapsed{display:none}
+
+/* FLOW */
+.flow{display:flex;align-items:flex-start;overflow-x:auto;padding-bottom:4px}
+.flow::-webkit-scrollbar{height:3px}
+.flow::-webkit-scrollbar-thumb{background:var(--border-md);border-radius:2px}
+.conn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 4px;flex-shrink:0;padding-top:20px}
+.conn-line{width:18px;height:1px;background:var(--border-md);position:relative}
+.conn-line::after{content:'';position:absolute;right:-4px;top:-3px;border:3.5px solid transparent;border-left-color:var(--border-md)}
+.conn-lbl{font-size:9px;color:var(--text3);font-family:var(--mono);margin-top:3px;white-space:nowrap}
+
+/* NODES */
+.nwrap{position:relative;flex-shrink:0}
+.ncard{min-width:128px;max-width:148px;padding:9px 11px;border-radius:var(--r);border:1px solid var(--border-md);background:var(--surface);cursor:pointer;transition:box-shadow .13s,transform .13s}
+.ncard:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.ncard.dim{opacity:.3}
+.ndecision{width:64px;height:64px;min-width:64px;flex-shrink:0;transform:rotate(45deg);border-radius:6px;border:1px solid var(--border-md);background:var(--surface);cursor:pointer;transition:box-shadow .13s;display:flex;align-items:center;justify-content:center;margin:0 6px}
+.ndecision:hover{box-shadow:var(--shadow-md)}
+.ndecision.dim{opacity:.3}
+.ndecision-in{transform:rotate(-45deg);text-align:center;padding:6px}
+.ndecision-in span{font-size:9px;font-weight:500;color:var(--text2);line-height:1.3;display:block}
+.npill{min-width:90px;padding:9px 16px;border-radius:30px;border:1px solid var(--border-md);background:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .13s;flex-shrink:0}
+.npill:hover{opacity:.8}
+.npill span{font-size:11px;font-weight:500;color:var(--surface)}
+.npill.dim{opacity:.3}
+.nc-teal{background:var(--teal-bg);border-color:#8dd0d0}
+.nc-green{background:var(--green-bg);border-color:#88cca8}
+.nc-purple{background:var(--purple-bg);border-color:#c0b8f0}
+.nc-amber{background:var(--amber-bg);border-color:#f0c870}
+.nc-red{background:var(--red-bg);border-color:#f0a0a0}
+.nc-gray{background:var(--gray-bg);border-color:#c8c5bd}
+.ntype{font-size:9px;font-family:var(--mono);color:var(--text3);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+.nname{font-size:11px;font-weight:500;line-height:1.35;color:var(--text)}
+.nsub{font-size:10px;color:var(--text2);margin-top:2px;line-height:1.4}
+.nactor{font-size:9px;font-family:var(--mono);color:var(--text3);margin-top:4px}
+.ntags{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.tag{font-size:9px;font-weight:500;padding:1px 5px;border-radius:3px;font-family:var(--mono)}
+.t-mail{background:var(--accent-bg);color:var(--accent)}
+.t-auto{background:var(--purple-bg);color:var(--purple)}
+.t-call{background:var(--green-bg);color:var(--green)}
+.t-action{background:var(--amber-bg);color:var(--amber)}
+.t-system{background:var(--gray-bg);color:#555}
+.pain-dot{position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--surface);cursor:pointer;z-index:10}
+.ppop{display:none;position:absolute;top:calc(100% + 8px);right:0;width:230px;background:var(--surface);border:1px solid var(--border-md);border-radius:var(--r);box-shadow:var(--shadow-md);padding:10px 12px;z-index:200;font-size:11px;line-height:1.5;color:var(--text2)}
+.ppop.show{display:block}
+.ppop strong{color:var(--red);font-size:10px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px;font-family:var(--mono)}
+.ppi{padding:3px 0;border-bottom:.5px solid var(--border)}
+.ppi:last-child{border-bottom:none;padding-bottom:0}
+.ppwho{font-size:9px;font-family:var(--mono);color:var(--text3)}
+
+/* DETAIL DRAWER */
+.detail{position:fixed;top:0;right:0;width:300px;height:100vh;background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--shadow-md);z-index:300;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s cubic-bezier(.4,0,.2,1)}
+.detail.open{transform:translateX(0)}
+.dhead{padding:16px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.dhead-t h3{font-size:14px;font-weight:500;line-height:1.3}
+.dhead-t p{font-size:11px;color:var(--text2);margin-top:2px}
+.dclose{width:26px;height:26px;border-radius:50%;border:1px solid var(--border-md);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text2);flex-shrink:0;transition:background .12s}
+.dclose:hover{background:var(--surface2)}
+.dscroll{flex:1;overflow-y:auto;padding:16px 18px}
+.dscroll::-webkit-scrollbar{width:3px}
+.dscroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.dsec{margin-bottom:16px}
+.dslbl{font-size:9px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.dval{font-size:11px;color:var(--text);line-height:1.6}
+.pblock{background:var(--red-bg);border:1px solid #f0c0c0;border-radius:var(--r-sm);padding:8px 10px;margin-bottom:6px}
+.pblock .pwho{font-size:9px;font-family:var(--mono);color:var(--red);margin-bottom:2px;font-weight:500}
+.pblock .pdesc{font-size:11px;color:var(--text);line-height:1.4}
+
+/* COMM BLOCKS IN DETAIL */
+.cblock{padding:8px 10px;margin-bottom:6px;border-radius:var(--r-sm);border:1px solid}
+.cblock.cb-mail{background:var(--accent-bg);border-color:#b8cff2}
+.cblock.cb-sms{background:#fef5e7;border-color:#f0d6a6}
+.cblock.cb-bug{background:var(--red-bg);border-color:#f0c0c0}
+.cblock.cb-manual{background:var(--purple-bg);border-color:#d6cfef}
+.cbtype{display:inline-block;font-size:8px;font-weight:500;padding:1px 5px;border-radius:3px;font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase;margin-right:5px;vertical-align:middle;color:#fff}
+.cbtype.tm{background:var(--accent)}
+.cbtype.ts{background:#d97706}
+.cbtype.tb{background:var(--red)}
+.cbtype.tmn{background:var(--purple)}
+.cbsubject{font-size:11px;font-weight:500;color:var(--text);display:inline}
+.cbmeta{font-size:10px;color:var(--text2);line-height:1.5;margin-top:4px;font-family:var(--mono)}
+
+/* VIEW TAB 3: COMMS */
+.comms-main{padding:24px 28px;max-width:1100px;margin:0 auto}
+.cm-header{margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.cm-h1{font-size:22px;font-weight:500;letter-spacing:-.01em;margin-bottom:4px}
+.cm-h2{font-size:12px;color:var(--text2);line-height:1.6;max-width:740px}
+
+.cm-legend{display:flex;gap:14px;padding:10px 12px;background:var(--surface2);border-radius:8px;margin-bottom:18px;font-size:11px;flex-wrap:wrap}
+.cm-leg-item{display:flex;align-items:center;gap:6px;color:var(--text2)}
+.cm-leg-chip{font-size:9px;font-weight:500;padding:2px 6px;border-radius:3px;font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase;color:#fff}
+
+.cm-filters{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--border)}
+
+.cm-section{margin-bottom:26px}
+.cm-st{font-size:13px;font-weight:500;margin-bottom:8px;display:flex;align-items:center;gap:10px;color:var(--text)}
+.cm-st .tag{font-size:9px;font-family:var(--mono);padding:2px 7px;border-radius:var(--r-pill);font-weight:500;letter-spacing:.05em;text-transform:uppercase}
+
+.cm-table{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.cm-row{display:grid;grid-template-columns:70px 1fr 140px 110px 120px;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);align-items:center;font-size:11px}
+.cm-row:last-child{border-bottom:none}
+.cm-row.h{background:var(--surface2);font-size:9px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);font-family:var(--mono)}
+.cm-subj{font-size:12px;color:var(--text);font-weight:500;line-height:1.4}
+.cm-subj .cms-tr{font-size:10px;color:var(--text2);font-weight:400;display:block;margin-top:2px;font-family:var(--mono)}
+.cm-recipient,.cm-freq{font-size:11px;color:var(--text2)}
+.cm-st-badge{font-size:9px;font-weight:500;padding:2px 7px;border-radius:var(--r-pill);font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase;text-align:center}
+.cm-st-ok{background:var(--green-bg);color:var(--green)}
+.cm-st-bug{background:var(--red-bg);color:var(--red)}
+.cm-st-manual{background:var(--purple-bg);color:var(--purple)}
+.cm-st-missing{background:var(--surface2);color:var(--text3)}
+
+.overlay{display:none;position:fixed;inset:0;z-index:250}
+.overlay.show{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="sidebar">
+  <div class="sidebar-top">
+    <h1>Fluentbe · Onboarding</h1>
+    <p>user journey map</p>
+    <span class="as-is">AS-IS · stan obecny</span>
+  </div>
+  <div class="view-tabs">
+    <button class="vtab on" id="vt-journey" onclick="setView('journey')">Journey</button>
+    <button class="vtab" id="vt-roadmap" onclick="setView('roadmap')">Roadmap</button>
+    <button class="vtab" id="vt-comms" onclick="setView('comms')">Comms</button>
+  </div>
+  <div class="sb-scroll" id="sb-journey-controls">
+    <div class="f-label">Sektor</div>
+    <div class="pill-row">
+      <div class="pill on" id="f-all" onclick="fSector('all')">Wszystkie</div>
+      <div class="pill b2c" id="f-b2c" onclick="fSector('b2c')">B2C</div>
+      <div class="pill b2b" id="f-b2b" onclick="fSector('b2b')">B2B</div>
+    </div>
+    <div class="f-label">Typ</div>
+    <div class="pill-row">
+      <div class="pill on" id="fa-all" onclick="fAge('all')">Wszystkie</div>
+      <div class="pill" id="fa-adult" onclick="fAge('adult')">Dorośli</div>
+      <div class="pill" id="fa-kids" onclick="fAge('kids')">Kids/Teen</div>
+      <div class="pill" id="fa-indy" onclick="fAge('indy')">Indywidualne</div>
+      <div class="pill" id="fa-group" onclick="fAge('group')">Grupowe</div>
+    </div>
+    <div class="f-label">Nawigacja</div>
+    <div id="nav-list"></div>
+    <div class="f-label" style="margin-top:18px">Legenda</div>
+    <div class="leg-row"><span class="leg-chip t-mail">mail</span><span class="leg-desc">automatyczny mail systemowy</span></div>
+    <div class="leg-row"><span class="leg-chip t-auto">auto</span><span class="leg-desc">codzienne przypomnienie auto</span></div>
+    <div class="leg-row"><span class="leg-chip t-call">CC call</span><span class="leg-desc">telefon / kontakt CC</span></div>
+    <div class="leg-row"><span class="leg-chip t-action">akcja</span><span class="leg-desc">akcja studenta / rodzica</span></div>
+    <div class="leg-row"><span class="leg-chip t-system">system</span><span class="leg-desc">operacja w School / CRM</span></div>
+    <div class="pain-big" id="pain-total">0</div>
+    <div class="pain-lbl">zidentyfikowanych bolączek</div>
+    <div class="pain-tog" onclick="togglePainMode()">pokaż tylko kroki z problemami ▸</div>
+  </div>
+  <div class="sb-scroll" id="sb-roadmap-controls" style="display:none">
+    <div class="f-label">Filtr perspektywy</div>
+    <div class="pill-row">
+      <div class="pill on" id="rv-all" onclick="setRoleView('all')">Wszyscy</div>
+      <div class="pill" id="rv-ceo" onclick="setRoleView('ceo')">CEO</div>
+      <div class="pill" id="rv-cto" onclick="setRoleView('cto')">CTO</div>
+      <div class="pill" id="rv-po" onclick="setRoleView('po')">PO</div>
+    </div>
+    <div class="f-label">Epiki</div>
+    <div id="epic-nav"></div>
+    <div class="f-label" style="margin-top:18px">Legenda</div>
+    <div class="leg-row"><span class="leg-chip" style="background:var(--green-bg);color:var(--green)">QUICK WIN</span><span class="leg-desc">wysoki impact, szybkie wdrożenie</span></div>
+    <div class="leg-row"><span class="leg-chip" style="background:var(--accent-bg);color:var(--accent)">STRATEGIC</span><span class="leg-desc">wysoki impact, średnie wdrożenie</span></div>
+    <div class="leg-row"><span class="leg-chip" style="background:var(--purple-bg);color:var(--purple)">AMBITNE</span><span class="leg-desc">krytyczny impact, długie wdrożenie</span></div>
+    <div class="pain-big" style="color:var(--accent)">4</div>
+    <div class="pain-lbl">epiki · 14 inicjatyw</div>
+  </div>
+  <div class="sb-scroll" id="sb-comms-controls" style="display:none">
+    <div class="f-label">Segment</div>
+    <div class="pill-row">
+      <div class="pill on" id="cmf-all" onclick="setCommsFilter('seg','all')">Wszystkie</div>
+      <div class="pill" id="cmf-b2c-ai" onclick="setCommsFilter('seg','b2c-ai')">B2C Indy</div>
+      <div class="pill" id="cmf-b2c-ag" onclick="setCommsFilter('seg','b2c-ag')">B2C Grupy</div>
+      <div class="pill" id="cmf-b2c-kids" onclick="setCommsFilter('seg','b2c-kids')">Kids</div>
+    </div>
+    <div class="f-label">Typ komunikacji</div>
+    <div class="pill-row">
+      <div class="pill on" id="cmt-all" onclick="setCommsFilter('type','all')">Wszystkie</div>
+      <div class="pill" id="cmt-mail" onclick="setCommsFilter('type','mail')">Maile</div>
+      <div class="pill" id="cmt-sms" onclick="setCommsFilter('type','sms')">SMS-y</div>
+      <div class="pill" id="cmt-bug" onclick="setCommsFilter('type','bug')">Bugi / luki</div>
+      <div class="pill" id="cmt-manual" onclick="setCommsFilter('type','manual')">Akcje CC</div>
+    </div>
+    <div class="f-label">Legenda statusów</div>
+    <div class="leg-row"><span class="leg-chip" style="background:var(--green-bg);color:var(--green)">OK</span><span class="leg-desc">działa zgodnie z procedurą</span></div>
+    <div class="leg-row"><span class="leg-chip" style="background:var(--red-bg);color:var(--red)">BUG</span><span class="leg-desc">nie działa lub niezgodne z procedurą</span></div>
+    <div class="leg-row"><span class="leg-chip" style="background:var(--purple-bg);color:var(--purple)">RĘCZNE</span><span class="leg-desc">akcja CC (kluczyk francuski)</span></div>
+    <div class="leg-row"><span class="leg-chip" style="background:var(--surface2);color:var(--text3)">LUKA</span><span class="leg-desc">powinno być, nie istnieje</span></div>
+    <div class="pain-big" id="comms-count" style="color:var(--accent)">0</div>
+    <div class="pain-lbl">komunikatów w systemie</div>
+  </div>
+</div>
+
+<div class="main" id="canvas"></div>
+<div class="main" id="roadmap-canvas" style="display:none"></div>
+<div class="main" id="comms-canvas" style="display:none"></div>
+
+<div class="detail" id="detail">
+  <div class="dhead">
+    <div class="dhead-t"><h3 id="d-name">—</h3><p id="d-sub">—</p></div>
+    <button class="dclose" onclick="closeDetail()">✕</button>
+  </div>
+  <div class="dscroll" id="d-body"></div>
+</div>
+<div class="overlay" id="overlay" onclick="closeDetail()"></div>
+
+<script>
+const S=[
+  {id:'b2c-ai',name:'B2C · Dorośli · Indywidualne',sector:'b2c',age:['adult','indy'],color:'#1a4fd6',pt:14,nodes:[
+    {id:'bai1',t:'pill',name:'Zakup pakietu',sub:'przez doradcę sales',actor:'klient',c:'',tags:['action'],note:'Formularz kontaktowy lub link od sales. Brak możliwości zakupu bezpośrednio ze strony — wymagany kontakt z doradcą. Ale: zdarzają się zakupy przez stronę BEZ kontaktu z sales — jeden klient znalazł Fluentbe przez ChatGPT ("polec szkołę") i kupił sam.',pains:[]},
+    {id:'bai2',t:'screen',name:'Mail: potwierdź email',sub:'automatyczny',actor:'system',c:'',tags:['mail','auto'],note:'Po utworzeniu konta system wysyła mail weryfikacyjny. Jeśli konto tworzy pracownik ręcznie, musi w "kluczyku francuskim" wybrać Start Onboarding Flow żeby maile zaczęły lecieć.',comms:[
+      {type:'mail',subject:'Potwierdź adres e-mail',recipient:'student',trigger:'utworzenie konta',frequency:'jednorazowo',status:'ok',note:'Weryfikacja adresu + aktywacja konta.'},
+      {type:'manual',subject:'Start Onboarding Flow',recipient:'(akcja CC)',trigger:'ręczne tworzenie konta',frequency:'gdy CC tworzy konto',status:'manual',note:'Ukryta opcja w kluczyku francuskim. Bez kliknięcia — żadne maile nie idą.'}
+    ],pains:[
+      {who:'CC',desc:'Jeśli CC ręcznie tworzy konto, musi pamiętać o "Start Onboarding Flow" w kluczyku francuskim — inaczej żadne maile nie idą. Nie jest to gdzie indziej udokumentowane.'}
+    ]},
+    {id:'bai3',t:'screen',name:'Dodanie lekcji do systemu',sub:'auto po zakupie lub ręcznie przez CC',actor:'system/CC',c:'',tags:['system'],note:'Lekcje dodają się automatycznie po zakupie. Przy zakupie bez sales (np. przez ChatGPT) — też auto. Przy migracji B2B→B2C — CC dodaje ręcznie. Dodanie lekcji uruchamia dalszy proces onboardingowy.',pains:[]},
+    {id:'bai3a',t:'screen',name:'Kontakt Justyny — natychmiast',sub:'dzwoni od dnia zakupu',actor:'CC (Justyna)',c:'nc-amber',tags:['call'],note:'Justyna dzwoni do studenta od dnia zakupu — jeszcze zanim student wypełni test. Ma premię od dnia umówienia studenta: do 1 miesiąca = premia, po miesiącu = bez premii (ale dalej dzwoni). Im szybciej umówi — tym lepiej finansowo.',pains:[
+      {who:'CC (Justyna)',desc:'System motywacyjny silnie kieruje Justynę do "pushingu" studentów, ale nie daje jej narzędzia do widoczności. Dzwoni "na ślepo" — dopóki nie odbiorą, dopóki nie wypełnią.'}
+    ]},
+    {id:'bai4',t:'screen',name:'Mail: Sprawdź swój poziom',sub:'codzienne przypomnienie przez miesiąc',actor:'system',c:'',tags:['mail','auto'],note:'Po dodaniu lekcji system wysyła mail "Sprawdź swój poziom języka". Mail wychodzi codziennie przez miesiąc, później rzadziej. Zawiera link do testu.',comms:[
+      {type:'mail',subject:'Sprawdź swój poziom języka',recipient:'student',trigger:'dodanie lekcji',frequency:'codziennie przez 30 dni, potem rzadziej',status:'ok',note:'Zawiera link do testu z Kają.'}
+    ],pains:[
+      {who:'Student',desc:'Natłok automatycznych maili — student nie odróżnia ważnych od przypomnień i masowo je ignoruje.'},
+      {who:'CC',desc:'Studenci ignorują maile — Justyna musi ręcznie dzwonić. Niektórzy studenci po roku wciąż nie wykonali testu.'}
+    ]},
+    {id:'bai5',t:'decision',name:'Test\nczy wybór\npoziomu?',sub:'student ma obie opcje',actor:'',c:'',tags:[],note:'Student może wykonać test z Kają LUB sam wybrać poziom w Student Space (bo już zna swój poziom z B2B, innej szkoły, albo po prostu mówi "nie znam angielskiego, wpiszcie najniższy"). Projekt Patrycji (już nie pracuje) miał to obsłużyć.',pains:[]},
+    {id:'bai6',t:'screen',name:'Test z Kają (AI)',sub:'tylko Kaja, bez pisemnego',actor:'student',c:'nc-teal',tags:['action','auto'],note:'Dla B2C indywidualnych wychodzi TYLKO test z Kają (nie pisemny — to stary flow). Test pisemny tylko w awarii — gdy Kaja nie działa (np. zapora ElevenLabs), CC wysyła ręcznie.',pains:[
+      {who:'Student',desc:'Kaja mówi za szybko — starsi lub mniej technicznie biegli studenci porzucają test w połowie i dzwonią z pretensjami do CC.'}
+    ]},
+    {id:'bai6a',t:'screen',name:'Wybór poziomu zamiast testu',sub:'BUG: test i tak się wysyła',actor:'student',c:'nc-red',tags:['action'],note:'Student może sam wybrać poziom w Student Space zamiast robić test. Ale: mimo wyboru poziomu, mail o teście dalej leci codziennie. Projekt z Patrycją był niedokończony.',comms:[
+      {type:'bug',subject:'Sprawdź swój poziom języka — nie powinien już iść',recipient:'student',trigger:'po wyborze poziomu przez studenta',frequency:'codziennie (BUG)',status:'bug',note:'Wg specyfikacji mail ma przestać lecieć po samodzielnym wyborze poziomu. W rzeczywistości leci dalej. Projekt Patrycji (już nie pracuje) nie został dokończony.'}
+    ],pains:[
+      {who:'Student + CC',desc:'BUG: jeśli student wybierze poziom samodzielnie, test dalej mu się wysyła codziennie. Mail powinien znikać, nie znika. Codzienna frustracja studenta i Justyna musi tłumaczyć "proszę ignorować".'}
+    ]},
+    {id:'bai7',t:'screen',name:'Mail: czas wybrać lektora',sub:'= ankieta preferencji',actor:'system',c:'',tags:['mail','auto'],note:'Po teście system wysyła mail "[Imię], czas wybrać lektora i grafik zajęć". Wychodzi codziennie przez 30 dni, potem rzadziej. Ankieta pyta o: dni/godziny, j. ogólny vs biznesowy, preferencje lektora (PL/EN, native).',comms:[
+      {type:'mail',subject:'[Imię], czas wybrać lektora i grafik zajęć',recipient:'student',trigger:'wykonanie testu poziomującego',frequency:'codziennie przez 30 dni, potem rzadziej',status:'ok',note:'Link do ankiety preferencji (dni/godziny, typ kursu, lektor).'},
+      {type:'mail',subject:'Otrzymaliśmy Twoje preferencje',recipient:'student',trigger:'wypełnienie ankiety',frequency:'jednorazowo po wypełnieniu',status:'ok',note:'"Gotowe! Dziękujemy za wypełnienie formularza, teraz piłka jest po naszej stronie." — wg oficjalnej procedury.'}
+    ],pains:[
+      {who:'Student',desc:'Natłok maili — student pomija mail z ankietą i nie wypełnia jej wcale.'},
+      {who:'CC',desc:'Część studentów nie wypełnia ankiety → Justyna zbiera preferencje telefonicznie (~5 min per osoba). Przy rozmowie TELEFONICZNEJ Justyna sama wypełnia ankietę za studenta, żeby ruszyć dalej.'}
+    ]},
+    {id:'bai8',t:'decision',name:'Ankieta\nwypełniona?',sub:'',actor:'',c:'',tags:[],note:'Jeśli ankieta wypełniona → CC idzie do draftu. Jeśli nie → Justyna dzwoni i wypełnia ankietę TELEFONICZNIE podczas rozmowy — co prowadzi do draftu od razu.',pains:[]},
+    {id:'bai9',t:'screen',name:'Draft — dobór lektora',sub:'Justyna wybiera, rezerwuje 1. lekcję',actor:'CC',c:'nc-purple',tags:['system','call'],note:'Justyna wchodzi w draft, klika "Regenerate offers". System szuka lektorów pasujących do preferencji. Rezerwuje TYLKO pierwszą lekcję (cykliczność sprawdzana ręcznie przez range schedule lektora).',pains:[
+      {who:'CC',desc:'Draft czasem generuje tylko 10-20% zgodności z preferencjami — Justyna przypisuje lektora "z łapanki". Student potem niezadowolony.'},
+      {who:'CC',desc:'Justyna rezerwuje tylko pierwszą lekcję bez sprawdzania cykliczności lektora na dłużej. Student odkrywa po czasie, że lektor nie ma stałych terminów.'}
+    ]},
+    {id:'bai9a',t:'screen',name:'Target: <7 dni od zakupu',sub:'mediana, do miesiąca = premia',actor:'',c:'',tags:[],note:'Happy path: student umówiony na 1. lekcję w <7 dni od zakupu. Premia Justyny: <1 miesiąc. Po miesiącu brak premii, ale dalej dzwoni. Skrajne przypadki: student z paczką 60 lekcji na 2 lata, półtora roku po zakupie wciąż nie wykonał testu.',pains:[
+      {who:'CC',desc:'Brak widoku "studenci którzy NIGDY nie ruszyli" — Justyna w HubSpot tworzy sobie zadania per student i sama pamięta o kim dzwonić. Po 6-12 miesiącach studenci "spadają z radaru".'}
+    ]},
+    {id:'bai10',t:'screen',name:'3 maile powitalne po rezerwacji',sub:'witamy, przygotuj się, lekcja zarezerwowana',actor:'system',c:'',tags:['mail','auto'],note:'Po rezerwacji lekcji system wysyła 3 maile: (1) "Witamy na zajęciach Fluentbe!", (2) "Przygotuj się do lekcji online", (3) "Lekcja zarezerwowana RRRR-MM-DD HH:MM". Jeśli CC ręcznie stworzyło kurs — musi wybrać "Resend Welcome Mail" w kluczyku francuskim.',comms:[
+      {type:'mail',subject:'Witamy na zajęciach Fluentbe!',recipient:'student',trigger:'rezerwacja 1. lekcji',frequency:'jednorazowo',status:'ok'},
+      {type:'mail',subject:'Przygotuj się do lekcji online',recipient:'student',trigger:'rezerwacja 1. lekcji',frequency:'jednorazowo',status:'ok',note:'Instrukcja techniczna: jak dołączyć, jak wygląda platforma.'},
+      {type:'mail',subject:'IND/YA – Student IND/YA – lekcja zarezerwowana RRRR-MM-DD HH:MM',recipient:'student',trigger:'rezerwacja 1. lekcji',frequency:'jednorazowo',status:'ok',note:'Automatyczny mail z datą/godziną pierwszej lekcji.'},
+      {type:'manual',subject:'Resend Welcome Mail',recipient:'(akcja CC)',trigger:'ręczne tworzenie kursu',frequency:'gdy CC tworzy kurs ręcznie',status:'manual',note:'Ukryta opcja w kluczyku francuskim. Bez niej — student nie dostanie powitania ani SMS-a po ręcznym kursie.'}
+    ],pains:[
+      {who:'Student',desc:'3 maile w jednej chwili + wcześniej codzienne przypomnienia = natłok. Student nie zauważa maila o dacie lekcji i nie stawia się na zajęcia.'},
+      {who:'CC',desc:'Gdy CC ręcznie tworzy kurs, musi pamiętać o "Resend Welcome Mail" — inaczej student nie dostanie powitania ani SMS-a. Niejasne gdzie/kiedy kliknąć.'}
+    ]},
+    {id:'bai11',t:'screen',name:'SMS potwierdzający',sub:'pod kontrolą Karola',actor:'system',c:'',tags:['mail','auto'],note:'Po rezerwacji wysyłany jest też SMS potwierdzający. CC nie ma w School widoku czy SMS poszedł — musi pytać Karola żeby sprawdził.',comms:[
+      {type:'sms',subject:'Potwierdzenie rezerwacji 1. lekcji',recipient:'student',trigger:'rezerwacja 1. lekcji',frequency:'jednorazowo',status:'bug',note:'Student zgłaszał przypadki, że SMS nie dochodzi. CC nie może tego sprawdzić w School — audyt tylko przez Karola. Od tamtej afery Justyna NIE reklamuje SMS-ów przed klientem.'}
+    ],pains:[
+      {who:'CC (Justyna)',desc:'Raz SMS nie poszedł i była afera (student/rodzic nie przyszedł na lekcję). Od tamtej pory Justyna NIE reklamuje SMS-ów — mówi studentom tylko o mailu, żeby nie obiecywać.'},
+      {who:'CC',desc:'CC nie może sprawdzić w School czy SMS poszedł do konkretnego studenta — zawsze pyta Karola. Brak audytu własnej pracy.'}
+    ]},
+    {id:'bai12',t:'screen',name:'Mail 30 min przed lekcją',sub:'link do lekcji',actor:'system',c:'',tags:['mail','auto'],note:'30 min przed startem system wysyła mail z linkiem do lekcji. To oficjalnie ostatni krok onboardingu wg procedury.',comms:[
+      {type:'mail',subject:'IND/YA – Student IND/YA – dołącz do lekcji',recipient:'student',trigger:'30 min przed 1. lekcją',frequency:'przed każdą lekcją (nie tylko pierwszą)',status:'ok',note:'Zawiera link do lekcji. Ostatni krok procesu onboardingu wg Justyny.'}
+    ],pains:[]},
+    {id:'bai13',t:'screen',name:'1. lekcja',sub:'status finished = koniec',actor:'student',c:'nc-green',tags:['action'],note:'Pierwsza lekcja. Mogą tu wyjść błędy doboru: zły poziom podręcznika, nieodpowiedni lektor, godzina cyklicznie niedostępna. Onboarding oficjalnie zakończony gdy 1. lekcja ma status "finished".',pains:[]},
+    {id:'bai14',t:'screen',name:'Follow-up call po 1. lekcji',sub:'głównie Karolina, czasem Justyna',actor:'CC (Karolina)',c:'nc-green',tags:['call'],note:'Karolina dostaje zadanie żeby zadzwonić po pierwszej lekcji — zebrać feedback, umówić cykliczne lekcje. Justyna kontynuuje tylko jeśli student zadzwoni na infolinię i ona odbierze.',pains:[
+      {who:'CC',desc:'Błędy doboru (lektor, poziom, godziny) wychodzą DOPIERO tu — reaktywne poprawianie zamiast wykrywanie wcześniej.'}
+    ]},
+    {id:'bai15',t:'screen',name:'Migracja B2B → B2C',sub:'ręczna operacja CC',actor:'CC',c:'nc-amber',tags:['system','call'],note:'Edge case: klient kończy pracę w firmie która miała B2B z Fluentbe, chce zachować materiały. Dzwoni do CC. CC ręcznie: odpina konto od firmy, zmienia mail firmowy na prywatny, dodaje lekcje na konto. Zdarza się kilka razy w miesiącu.',pains:[
+      {who:'CC',desc:'Brak self-service dla migracji B2B→B2C. Klient traci dostęp do maila firmowego gdy odejdzie → cała operacja musi być zrobiona przez CC ręcznie. Brak protokołu — każdy CC działa trochę inaczej.'}
+    ]},
+    {id:'bai16',t:'pill',name:'Koniec onboardingu',sub:'',actor:'',c:'',tags:[],note:'Onboarding zakończony. Student przechodzi do regularnej nauki.',pains:[]}
+  ]},
+  {id:'b2c-ag',name:'B2C · Dorośli · Grupowe',sector:'b2c',age:['adult','group'],color:'#1a4fd6',pt:8,nodes:[
+    {id:'bag1',t:'pill',name:'Zakup pakietu grupowego',sub:'sales LUB bezpośrednio z website',actor:'klient',c:'',tags:['action'],note:'Dwie ścieżki: (1) przez sales po formularzu kontaktowym, (2) klient sam kupuje z Fluentbe.com ("Załóż bezpłatne konto → Uzyskaj ofertę kursu grupowego"). Zdarzają się zakupy bez sales — student trafił przez ChatGPT i porównał cenniki.',pains:[
+      {who:'CC (Justyna)',desc:'Gdy student kupi BEZ kontaktu z sales, trafia od razu do CC. Justyna musi wtedy od zera tłumaczyć platformę, flow grupowy, oczekiwanie na grupę — zamiast otrzymać przekazanie kontekstu od sales.'}
+    ]},
+    {id:'bag2',t:'screen',name:'Mail: potwierdź email',sub:'aktywacja',actor:'system',c:'',tags:['mail','auto'],note:'Standardowy flow powitania — mail weryfikacyjny + aktywacja konta.',comms:[
+      {type:'mail',subject:'Potwierdź adres e-mail',recipient:'student',trigger:'utworzenie konta',frequency:'jednorazowo',status:'ok'}
+    ],pains:[]},
+    {id:'bag3',t:'screen',name:'Dodanie lekcji + mail o teście',sub:'codzienne przypomnienia',actor:'system',c:'',tags:['mail','auto'],note:'Po dodaniu lekcji system wysyła codziennie mail "Sprawdź swój poziom języka" przez pierwszy miesiąc.',comms:[
+      {type:'mail',subject:'Sprawdź swój poziom języka',recipient:'student',trigger:'dodanie lekcji',frequency:'codziennie przez 30 dni, potem rzadziej',status:'ok',note:'Dla GRUPOWYCH test obejmuje pisemny + Kaja.'}
+    ],pains:[]},
+    {id:'bag4',t:'screen',name:'Test poziomujący',sub:'pisemny + Kaja',actor:'student',c:'nc-teal',tags:['action','auto'],note:'Dla B2C grupowych wychodzi pisemny + Kaja (w przeciwieństwie do indywidualnych gdzie tylko Kaja). Justyna nie ma powiadomień gdy student zrobi test — musi sama sprawdzać.',pains:[
+      {who:'CC (Justyna)',desc:'Brak powiadomień o wykonaniu testu — Justyna musi codziennie klikać po studentach żeby sprawdzić kto zrobił test. "Codziennie sprawdzam czy ktoś inny nie jest na takim poziomie jak pan A1-2".'}
+    ]},
+    {id:'bag5',t:'screen',name:'Ankieta preferencji',sub:'NIE wychodzi dla grupowych',actor:'',c:'nc-red',tags:[],note:'UWAGA: dla grupowych B2C ankieta preferencji NIE jest wysyłana automatycznie (tylko dla indy). CC zbiera preferencje telefonicznie. Tego nie ma w procedurze oficjalnej — to luka.',comms:[
+      {type:'bug',subject:'[Imię], czas wybrać lektora i grafik zajęć — NIE WYCHODZI',recipient:'(powinno: student)',trigger:'(powinno: po teście)',frequency:'BRAK — luka',status:'bug',note:'Mail z ankietą dla indywidualnych wychodzi automatycznie. Dla grupowych NIE wychodzi. Luka niepokryta przez żaden proces — CC zbiera preferencje telefonicznie albo grupa rusza bez znajomości preferencji.'}
+    ],pains:[
+      {who:'CC (Justyna)',desc:'Brak automatycznej ankiety dla grupowych = CC zbiera preferencje przez telefon. Przy skali to się nie skaluje.'}
+    ]},
+    {id:'bag6',t:'decision',name:'Istnieje\npasująca grupa?',sub:'poziom + dni + godziny',actor:'',c:'',tags:[],note:'CC sprawdza w School/HubSpot czy jest grupa na tym poziomie z odpowiednimi godzinami. Tworzenie NOWEJ grupy to rzadkość — Justyna robi to może raz w miesiącu. Zazwyczaj dopisuje do istniejącej 3-osobowej.',pains:[
+      {who:'CC (Justyna)',desc:'Brak widoku "grupowi studenci bez lekcji" — Justyna tworzy własne taski w HubSpot "pan A1-2, sprawdzaj codziennie". Musi PAMIĘTAĆ o każdym z osobna.'}
+    ]},
+    {id:'bag7',t:'screen',name:'Dopisanie do istniejącej grupy',sub:'STANDARD — 3-os. + nowy',actor:'CC',c:'nc-amber',tags:['system','call'],note:'Najczęstszy scenariusz. Grupa była 4-osobowa, ktoś zrezygnował lub przeszedł na indy → 3-osobowa → nowy student dochodzi jako 4. Rotacja jest naturalna (różne paczki: 30/10/60 lekcji).',pains:[
+      {who:'Student',desc:'Student dołącza w trakcie trwania kursu — musi nadrobić materiał. Zdarza się trafić na poziom NIŻSZY niż uzyskał (B1-2 student do grupy B1-1) bo "lepiej do góry niż do dołu" i brak grupy na idealny poziom.'},
+      {who:'Student',desc:'Przypadki gdy grupa nie pasuje — niedobór lektorki-kobiety (pani się wstydziła przed mężczyzną), poziom za prosty/wysoki. Wymusza kolejną rotację.'}
+    ]},
+    {id:'bag8',t:'screen',name:'Tworzenie nowej grupy',sub:'rzadkość — raz w miesiącu',actor:'CC',c:'nc-amber',tags:['system','call'],note:'Jeśli nie ma pasującej grupy: CC czeka aż zbierze się 3-4 osób na tym samym poziomie. Czas oczekiwania: tydzień → kilka miesięcy. Student nie wie ile będzie czekał.',pains:[
+      {who:'Student',desc:'Czas oczekiwania od tygodnia do kilku miesięcy (znane przypadki: 6 miesięcy, 2 miesiące → rezygnacja). Brak informacji o statusie.'},
+      {who:'CC',desc:'Brak automatycznego powiadomienia studenta o statusie. CC musi ręcznie informować o opóźnieniach.'}
+    ]},
+    {id:'bag9',t:'screen',name:'Grupa 2-osobowa "pod ścianą"',sub:'exception, grozi rezygnacja',actor:'CC',c:'nc-red',tags:['system','call'],note:'Wyjątek od reguły 3-4 osoby: jeśli student długo czeka i grozi rezygnacją/zwrotem pieniędzy → Justyna może stworzyć grupę 2-osobową. "Jesteśmy pod ścianą, stracimy klienta" → kompromis.',pains:[
+      {who:'CC (Justyna)',desc:'Decyzja "pod ścianą" — Justyna sama ocenia czy student rzeczywiście zrezygnuje. Brak procedury. Zwroty obsługuje Karolina, więc Justyna musi albo zaryzykować 2-osobową, albo eskalować.'},
+      {who:'Firma',desc:'Grupy 2-osobowe są mniej opłacalne (studenci płacą niższą stawkę niż za indy, a koszt lektora nie spada). Przy skali: utrata marży.'}
+    ]},
+    {id:'bag10',t:'screen',name:'Draft — lektor grupowy',sub:'CC dobiera',actor:'CC',c:'nc-purple',tags:['system'],note:'Gdy grupa skompletowana: CC idzie do draftu, dobiera lektora pasującego do cyklicznych godzin grupy. Dla nowej grupy szukanie nowego lektora; dla dopisania do istniejącej — lektor już jest.',pains:[]},
+    {id:'bag11',t:'screen',name:'3 maile powitalne + lekcja',sub:'welcome, przygotuj się, zarezerwowana',actor:'system',c:'',tags:['mail','auto'],note:'Po stworzeniu grupy (nowej) lub dopisaniu do istniejącej system wysyła 3 maile oraz "Witamy na zajęciach Fluentbe!". Justyna czasem pytała czy wychodzi raport po 1. lekcji — NIE, nie wychodzi.',comms:[
+      {type:'mail',subject:'Witamy na zajęciach Fluentbe!',recipient:'student',trigger:'dopisanie do grupy lub stworzenie grupy',frequency:'jednorazowo',status:'ok'},
+      {type:'mail',subject:'[Nazwa grupy] — lekcja zarezerwowana RRRR-MM-DD HH:MM',recipient:'student',trigger:'rezerwacja 1. lekcji grupy',frequency:'jednorazowo',status:'ok'},
+      {type:'mail',subject:'[Nazwa grupy] — dołącz do lekcji',recipient:'student',trigger:'30 min przed lekcją',frequency:'przed każdą lekcją',status:'ok',note:'Link do lekcji. Ostatni krok onboardingu.'}
+    ],pains:[]},
+    {id:'bag12',t:'screen',name:'1. lekcja grupowa',sub:'status finished = koniec',actor:'student',c:'nc-green',tags:['action'],note:'Pierwsza lekcja. Onboarding zakończony gdy lekcja ma status finished. NIE MA follow-up calla po 1. lekcji dla grupowych (tylko dla indy/kids).',pains:[]},
+    {id:'bag13',t:'pill',name:'Koniec onboardingu',sub:'follow-up po 20. lekcji — nie onboarding',actor:'',c:'',tags:[],note:'Po 20. lekcji Agata dzwoni po opinię — to już retencja, nie onboarding. Agata też zajmuje się "1-osobowymi grupami" (ktoś zostaje sam w grupie) — dopisuje do nowej.',pains:[]}
+  ]},
+  {id:'b2c-kids',name:'B2C · Kids & Teen (do 14 lat)',sector:'b2c',age:['kids','indy'],color:'#1a4fd6',pt:10,nodes:[
+    {id:'bk1',t:'pill',name:'Zakup dla dziecka',sub:'rodzic kontaktuje się z sales',actor:'rodzic',c:'',tags:['action'],note:'Angielski A0–C1. Tylko przez doradcę sales. Brak opcji self-service dla młodszych dzieci (sekcja "Dla dzieci" na Fluentbe.com prowadzi do formularza kontaktowego).',pains:[]},
+    {id:'bk2',t:'screen',name:'Założenie konta — ręczne',sub:'rodzic lub CC',actor:'rodzic/CC',c:'',tags:['system'],note:'Różnie: (1) rodzic zakłada konto i podaje dane dziecka, (2) CC zakłada konto dziecka ręcznie na prośbę rodzica. Konto rodzica spięte z kontem dziecka. Młodsze dzieci (7-9 lat) mają konto na mailu systemowym (nie własnym).',pains:[
+      {who:'CC (Justyna)',desc:'"Sama do końca nie wiem jak wygląda to zakładanie konta" (Justyna). Flow jest niespójny — raz robi to rodzic, raz CC. Brak jasnego kryterium kto ma zakładać. Justyna nie wiedziała jak wygląda to od strony rodzica.'}
+    ]},
+    {id:'bk3',t:'screen',name:'Mail powitalny do rodzica',sub:'+ do dziecka gdy ma własny mail',actor:'system',c:'',tags:['mail','auto'],note:'Mail idzie do rodzica. Jeśli dziecko ma własny mail (rzadkie u <10 lat, częściej u 13-14 latków) — też do dziecka. Młodsze dzieci (7-9) mają konto na mailu systemowym.',comms:[
+      {type:'mail',subject:'Potwierdź adres e-mail',recipient:'rodzic (+ dziecko gdy ma mail)',trigger:'utworzenie konta',frequency:'jednorazowo',status:'ok'}
+    ],pains:[]},
+    {id:'bk4',t:'screen',name:'Brak testu dla Kids',sub:'poziom = wiek + klasa + lektor',actor:'',c:'nc-red',tags:[],note:'UWAGA: Kids NIE MAJĄ ŻADNEGO TESTU. Ani pisemnego, ani Kaji. Poziom ustala Justyna podczas spotkania z rodzicem — pyta o wiek, klasę, szkołę. Lektor weryfikuje finalny poziom na 1. lekcji i ewentualnie zmienia podręcznik.',pains:[
+      {who:'Rodzic',desc:'PRZYPADEK TRAUMY: kiedyś przez bug Kaja była wysyłana dzieciom. Dziecko się przestraszyło "sztuczna inteligencja gada do małego dziecka" — bało się pierwszej lekcji. Od tamtej pory: dla dzieci Kaja NIGDY.'},
+      {who:'CC (Justyna)',desc:'Poziom ustalany "z głowy" — wiek+klasa to proxy. Lektor weryfikuje dopiero na 1. lekcji. Brak obiektywnego testu = ryzyko złego poziomu, wymiany podręcznika w trakcie kursu.'}
+    ]},
+    {id:'bk5',t:'screen',name:'Mail "spotkanie powitalne"',sub:'leci CODZIENNIE nagminnie',actor:'system',c:'nc-red',tags:['mail','auto'],note:'Po dodaniu lekcji mail o spotkaniu powitalnym wychodzi CODZIENNIE. Nawet jeśli rodzic już był u nas z innym dzieckiem 2 lata temu i wszystko wie. Justyna: "ludzie dla świętego spokoju sobie umawiali te spotkania".',comms:[
+      {type:'bug',subject:'Wybierz termin spotkania powitalnego',recipient:'rodzic',trigger:'dodanie lekcji',frequency:'CODZIENNIE (BUG — powinno raz lub na żądanie)',status:'bug',note:'Wg procedury Justyny mail powinien wyjść RAZ lub być na żądanie. W rzeczywistości idzie codziennie. Rodzice którzy znają platformę umawiają spotkania "dla świętego spokoju" żeby mail przestał lecieć.'}
+    ],pains:[
+      {who:'Rodzic',desc:'Nagminny mail o spotkaniu powitalnym idzie codziennie. Rodzice którzy już znają platformę umawiają spotkania "dla świętego spokoju" żeby mail przestał lecieć. Marnują czas swój i Justyny.'},
+      {who:'CC (Justyna)',desc:'"Zastanawiamy się czy to w ogóle jest potrzebne" (Justyna). Mail powinien wyjść raz albo być "na żądanie" — propozycja do zmiany. Dziś nie można zniknąć bo to "karta przetargowa" w sprzedaży.'}
+    ]},
+    {id:'bk6',t:'screen',name:'Ankieta preferencji',sub:'wypełnia rodzic',actor:'rodzic',c:'nc-teal',tags:['action','auto'],note:'Rodzic wypełnia preferencje w imieniu dziecka. Zawiera pytania o orzeczenia, specjalne wymagania edukacyjne.',pains:[
+      {who:'CC',desc:'Rodzice wypełniają nieprecyzyjnie (np. "lektor obojętny"), a potem okazuje się że chcieli konkretnie polskojęzycznego. Justyna weryfikuje telefonicznie.'}
+    ]},
+    {id:'bk7',t:'screen',name:'Spotkanie powitalne LUB rozmowa',sub:'Justyna — opcjonalne, "ruchome"',actor:'CC (Justyna)',c:'nc-amber',tags:['call'],note:'Justyna dzwoni lub umawia online z rodzicem. Omawia platformę, potwierdza preferencje, pyta o orzeczenia. Justyna czasem mówi "spotkanie jest za tydzień ale dziś zbierzemy preferencje + wyślę filmik instruktażowy" — żeby szybciej umówić lekcję.',pains:[
+      {who:'CC (Justyna)',desc:'Spotkanie powitalne jest "elementem ruchomym" — czasem jest, czasem nie, czasem zastępowane filmikiem. Brak spójnego protokołu.'},
+      {who:'CC',desc:'Jeśli Justyna nie zdąży zadzwonić, rodzic sam szuka lektora przez platformę — wybiera nieodpowiedniego. Karolina koryguje dopiero po 1. lekcji.'}
+    ]},
+    {id:'bk8',t:'screen',name:'Dobór lektora',sub:'Justyna szuka ~15 min po spotkaniu',actor:'CC (Justyna)',c:'nc-purple',tags:['call','system'],note:'Justyna szuka lektora po spotkaniu. Informuje rodzica telefonicznie lub przez platformę.',pains:[
+      {who:'CC',desc:'Justyna rezerwuje "pierwszy dostępny termin" bez sprawdzania cykliczności lektora. Rodzic odkrywa po 1. lekcji, że lektor nie ma stałych terminów.'}
+    ]},
+    {id:'bk9',t:'screen',name:'3 maile powitalne + SMS do rodzica',sub:'welcome, przygotuj się, zarezerwowana',actor:'system',c:'',tags:['mail','auto'],note:'3 maile automatyczne po rezerwacji + SMS potwierdzający. SMS idzie do rodzica. Justyna NIE reklamuje SMS-a przed rodzicem — raz SMS nie poszedł, rodzic nie przyszedł na lekcję i była afera. Od tamtej pory mówi tylko o mailu.',comms:[
+      {type:'mail',subject:'Witamy na zajęciach Fluentbe!',recipient:'rodzic (+ dziecko)',trigger:'rezerwacja 1. lekcji',frequency:'jednorazowo',status:'ok'},
+      {type:'mail',subject:'Przygotuj się do lekcji online',recipient:'rodzic (+ dziecko)',trigger:'rezerwacja 1. lekcji',frequency:'jednorazowo',status:'ok'},
+      {type:'mail',subject:'KID – Student KID – lekcja zarezerwowana RRRR-MM-DD HH:MM',recipient:'rodzic (+ dziecko)',trigger:'rezerwacja 1. lekcji',frequency:'jednorazowo',status:'ok'},
+      {type:'sms',subject:'Potwierdzenie rezerwacji 1. lekcji',recipient:'rodzic',trigger:'rezerwacja 1. lekcji',frequency:'jednorazowo',status:'bug',note:'Student/rodzic zgłaszał że SMS o rezerwacji nie dochodzi. CC nie ma audytu w School — tylko Karol sprawdza. Justyna przestała reklamować SMS-y przed klientem po aferze.'}
+    ],pains:[
+      {who:'CC (Justyna)',desc:'Nie może sprawdzić w School czy SMS poszedł — pyta Karola. Odważna decyzja: przestała reklamować SMS-y, żeby nie obiecywać czegoś co czasem nie działa.'}
+    ]},
+    {id:'bk10',t:'screen',name:'Mail 30 min przed lekcją',sub:'link do lekcji',actor:'system',c:'',tags:['mail','auto'],note:'30 min przed startem mail z linkiem do rodzica (i do dziecka jeśli ma własny mail).',comms:[
+      {type:'mail',subject:'KID – Student KID – dołącz do lekcji',recipient:'rodzic (+ dziecko)',trigger:'30 min przed 1. lekcją',frequency:'przed każdą lekcją',status:'ok'}
+    ],pains:[]},
+    {id:'bk11',t:'screen',name:'1. lekcja — lektor weryfikuje poziom',sub:'korekta podręcznika jeśli trzeba',actor:'student + lektor',c:'nc-green',tags:['action'],note:'Lektor na pierwszej lekcji weryfikuje poziom ustalony przez Justynę. Jeśli za wysoki/niski — zmiana podręcznika.',pains:[]},
+    {id:'bk12',t:'screen',name:'Follow-up call — Karolina',sub:'po 1. lekcji',actor:'CC (Karolina)',c:'nc-green',tags:['call'],note:'Karolina dzwoni po 1. lekcji do KAŻDEGO kids. Koryguje: lektora, poziom, godziny, podręcznik.',pains:[
+      {who:'CC (Karolina)',desc:'Karol/Karolina odkrywa że dziecko miało identyczny podręcznik 3 lata temu w szkole. Korekta zawsze PO pierwszej lekcji — brak mechanizmu wczesnego wykrycia.'}
+    ]},
+    {id:'bk13',t:'screen',name:'Feedback gwiazdkowy — problem',sub:'1 gwiazdka = najlepsza w intencji',actor:'student',c:'nc-red',tags:['action'],note:'Po każdej lekcji student ocenia gwiazdkami (1-5). Interfejs nieintuicyjny — wielu klika "1" myśląc że to znaczy "pierwsza z pięciu". ~20 fałszywych ticketów dziennie.',pains:[
+      {who:'Student',desc:'"Klikam od jednej do pięciu" — myśli że "1" to najlepsza gwiazdka. Nikt go nie koryguje przy pierwszym wypełnieniu.'},
+      {who:'CC (Karol)',desc:'~20 fałszywych ticketów dziennie. Karol dzwoni do każdego studenta, tłumaczy i uspokaja lektora. Praca czysto administracyjna.'},
+      {who:'Lektor',desc:'Lektor widzi jedynki i nie chce kontynuować. CC musi mediować.'}
+    ]},
+    {id:'bk14',t:'pill',name:'Koniec onboardingu',sub:'',actor:'',c:'',tags:[],note:'',pains:[]}
+  ]},
+  {id:'b2c-ya',name:'B2C · Young Adults (15-19)',sector:'b2c',age:['kids','indy'],color:'#1a4fd6',pt:3,nodes:[
+    {id:'bya1',t:'pill',name:'Zakup dla nastolatka',sub:'rodzic lub nastolatek',actor:'klient',c:'',tags:['action'],note:'Kategoria pośrednia: 15-19 lat. Flow podobny do Indy adults — nastolatek sam robi test, wypełnia ankietę, planuje lekcje. Niektórzy rodzice mówią "córka ma 16 lat, decyduje sama, kontaktujcie się z nią".',pains:[
+      {who:'CC (Justyna)',desc:'Nowa kategoria — w systemie nie zawsze jasno oddzielona od Kids. Justyna zauważyła że to osobna grupa przez praktykę, ale proces nie jest formalnie udokumentowany.'}
+    ]},
+    {id:'bya2',t:'screen',name:'Test + Ankieta',sub:'jak indy adults',actor:'student',c:'nc-teal',tags:['action','auto'],note:'Young adults mają test (z Kają) i mogą wybrać poziom samodzielnie. Ankieta preferencji wychodzi automatycznie. Samodzielne planowanie lekcji z poziomu Student Space.',pains:[]},
+    {id:'bya3',t:'screen',name:'1. lekcja + follow-up Karoliny',sub:'jak Kids',actor:'CC (Karolina)',c:'nc-green',tags:['call'],note:'Po 1. lekcji Karolina dzwoni — tak samo jak do Kids. Różnica: rozmawia bezpośrednio z nastolatkiem, nie z rodzicem.',pains:[
+      {who:'CC',desc:'Granica między Kids/YA/Adult jest płynna — 14-letni dojrzały nastolatek vs 16-letni. Justyna rozpoznaje "z głowy", brak systemowego flagowania.'}
+    ]},
+    {id:'bya4',t:'pill',name:'Koniec onboardingu',sub:'',actor:'',c:'',tags:[],note:'',pains:[]}
+  ]},
+  {id:'cc-time-sinks',name:'CC B2C · Największe bolączki Justyny',sector:'b2c',age:['adult','kids','indy','group'],color:'#b52828',pt:5,nodes:[
+    {id:'ts1',t:'pill',name:'Codzienne wyzwania operacyjne',sub:'co zjada czas Justynie',actor:'CC (Justyna)',c:'',tags:[],note:'Zidentyfikowane przez samą Justynę jako "najbardziej uciążliwe" w pracy CC.',pains:[]},
+    {id:'ts2',t:'screen',name:'Wysyłka propozycji 5 lektorów',sub:'per klient, 15+ min ręcznie',actor:'CC (Justyna)',c:'nc-red',tags:['system','mail'],note:'Student prosi "proszę wysłać propozycję lektorów". Dla KAŻDEGO lektora Justyna: (1) szuka w School, (2) kopiuje kalendarz, (3) wkleja do maila, (4) otwiera Fluentbe.com, (5) szuka profilu, (6) kopiuje link, (7) wkleja. Dla 5 lektorów = 5× ten sam flow. "15 takich requestów = pół dnia".',pains:[
+      {who:'CC (Justyna, Karolina, Agata)',desc:'"Każda z nas ma takie requesty, na kogo trafi" — czyli problem całego zespołu CC, nie tylko Justyny. Czysta manualna robota bez narzędzia.'},
+      {who:'CC (Justyna)',desc:'Justyna próbuje redukować: "a gdyby po prostu znaleźć jednego lektora i zaplanować lekcję?" — ale gdy klient nalega na propozycje, nie ma wyjścia.'}
+    ]},
+    {id:'ts3',t:'screen',name:'Brak widoku "grupowi bez lekcji"',sub:'HubSpot + własne taski + pamięć',actor:'CC (Justyna)',c:'nc-red',tags:['system'],note:'Justyna trzyma w HubSpot własny Excel-like zestaw studentów grupowych. Tworzy taski "sprawdź pana A1-2 codziennie". Musi PAMIĘTAĆ o każdym z osobna. Studenci znikają z ONC (onboarding) gdy dostają "lost" — ale czasem wracają i nie powinni być lost.',pains:[
+      {who:'CC (Justyna)',desc:'"Chciałabym mieć ich gdzieś w kupie, żeby widzieć kto ma wypełniony test, jaki poziom — żeby sobie zrobić grupę. A teraz ja nie widzę nic takiego". Brak widoku łączącego School+HubSpot.'},
+      {who:'CC (Justyna)',desc:'Studenci oznaczeni jako "lost" wyświetlają się jej dalej bo nie mają lekcji. Błędy w statusach = Justyna klikuje przez listę i szuka.'},
+      {who:'Zespół',desc:'Identyczny problem u Zuzy w B2B — każdy robi własny Excel/HubSpot-hack. Brak wspólnego narzędzia procesowego mimo że mamy School i HubSpot.'}
+    ]},
+    {id:'ts4',t:'screen',name:'Brak powiadomień o akcjach studenta',sub:'CC musi sama klikać i sprawdzać',actor:'CC (Justyna)',c:'nc-red',tags:['system'],note:'Gdy student wypełni test/ankietę — Justyna NIE dostaje powiadomienia. Musi sama codziennie klikać po swoich studentach żeby sprawdzić statusy. "Nie mam żadnych powiadomień".',pains:[
+      {who:'CC (Justyna)',desc:'Codzienna manualna rutyna sprawdzania statusów. Przy 50+ aktywnych studentach w onboardingu = realna strata czasu.'}
+    ]},
+    {id:'ts5',t:'screen',name:'Migracja B2B → B2C',sub:'pełna ręczna operacja',actor:'CC',c:'nc-amber',tags:['system','call'],note:'Klient po zakończeniu pracy w firmie dzwoni, chce zostać. CC ręcznie: odpięcie od firmy → zmiana maila firmowego na prywatny → dodanie lekcji. Kilka przypadków w miesiącu. Brak protokołu.',pains:[
+      {who:'CC',desc:'Każdy CC robi to trochę inaczej. Self-service migracji nie istnieje — klient traci materiały jeśli CC nie zrobi tego w porę.'}
+    ]}
+  ]},
+  {id:'b2b-ai',name:'B2B · Dorośli · Indywidualne',sector:'b2b',age:['adult','indy'],color:'#0c6464',pt:18,nodes:[
+    {id:'bbi1',t:'screen',name:'Deal Sales',sub:'warunki z firmą / koordynatorem',actor:'Sales',c:'',tags:['action'],note:'Dział Sales zamyka umowę z firmą. W idealnym scenariuszu Sales umawia spotkanie intro CC → klient w ciągu kilku dni. Alicja Smenaciel (na talencie) będzie budować relacje z największymi klientami od początku współpracy.',pains:[
+      {who:'CC',desc:'CC nie wie kiedy firma jest gotowa — informacja przychodzi bez wyprzedzenia. CSV "wpada" bez kontekstu.'},
+      {who:'CC (Zuza)',desc:'Opiekunowie rzadko umawiali spotkania intro z klientem — klienci nie mają relacji z CC i dzwonią do sprzedawców po zakupie. Klienci czują się nie zaopiekowani gdy odzwania zupełnie inna osoba.'}
+    ]},
+    {id:'bbi1a',t:'screen',name:'Spotkanie intro z koordynatorem',sub:'CC prezentuje panel, status',actor:'CC',c:'nc-amber',tags:['call'],note:'W "dobrym flow" CC wyskakuje z propozycją spotkania w momencie przekazania firmy przez Sales. Spotkanie odbywa się przed onboardingiem lub w trakcie (bardzo płynne). CC przedstawia panel (wcześniej Looker, teraz nowy), omawia status kont i testów.',pains:[
+      {who:'CC',desc:'"Oni nie zawsze chcą się spotykać albo to się przesuwa w czasie" (Kuba). Nie ma ustalonego momentu tego spotkania — raz przed, raz w trakcie, raz wcale.'}
+    ]},
+    {id:'bbi2',t:'screen',name:'CSV od koordynatora',sub:'imię, mail, język, produkt, flow',actor:'koordynator',c:'',tags:['action','system'],note:'Sales dostaje listę od firmy i przekazuje CC (Excel z imieniem, nazwiskiem, mailem, typem zajęć — indy/grupowe, ewentualnie smart/Kaja). Sales ustala typ zajęć — CC tylko wykonuje. Przy wielu spółkach (Kometika — 18 podmiotów) osobne pliki per spółka ze względu na split payment.',pains:[
+      {who:'CC',desc:'CSV bywa źle wypełniony — brakujące pola, złe formaty. CC musi ręcznie weryfikować i poprawiać przed importem.'},
+      {who:'CC (Zuza)',desc:'Firmy ze split paymentem muszą mieć oddzielne spółki w School — każda jest osobnym podmiotem. Kometika ma 18 spółek z 20% lub 50% split. Przygotowanie pliku wymaga znalezienia odpowiednich ID per spółka.'}
+    ]},
+    {id:'bbi3',t:'screen',name:'Import CSV do School',sub:'regularnie wywala błędy',actor:'CC',c:'nc-red',tags:['system'],note:'CC wgrywa CSV przez panel importu. System automatycznie tworzy konta, przypisuje flow, język i testy. Ale import regularnie wywala błędy i CC musi wtedy ręcznie naprawiać.',pains:[
+      {who:'CC (Alicja)',desc:'Import wywala błąd przy powtórce nazwisk — nie przepuszcza całego pliku. Plik wywala błąd jeśli "lesson" wpisane z dużej litery zamiast małej, gdy po mailu jest spacja, gdy wpis zawiera hiperłącze.'},
+      {who:'CC (Alicja)',desc:'Mail już w systemie = import nie przechodzi. Dzieje się często gdy uczestnicy firmy są "szybsi niż my" i sami zakładają konta. CC musi wtedy: wywalić osobę z CSV → zaimportować resztę → odszukać tę osobę w systemie → podpiąć ją ręcznie pod firmę.'}
+    ]},
+    {id:'bbi4',t:'screen',name:'Konta + pierwsze maile',sub:'potwierdź mail, aktywuj Space',actor:'system',c:'',tags:['mail'],note:'Student dostaje 2 maile na raz (z ~1-dniowym opóźnieniem — zgłoszone na BAC do Karola): potwierdzenie adresu mail + aktywacja usługi. Trzeci mail: sprawdź swój poziom języka. Opcjonalnie mail o Kai/Smart.',pains:[
+      {who:'Student',desc:'Smart Learning niewidoczny na platformie — studenci nie wiedzą gdzie go znaleźć mimo że mają go w pakiecie. Dzwonią z pytaniem "co to jest Smart Learning?".'},
+      {who:'Student',desc:'Student nie wie jak się zalogować. Loguje się przez Google ale "nie ustawia hasła" — a potem chce się zalogować z telefonu/aplikacji i nie pamięta hasła. Klika "zapomniałem hasła" → link loguje go automatycznie, a on chce właśnie zmienić hasło. Trzeba wylogować sesję w przeglądarce, potem kliknąć w link.'},
+      {who:'CC (Alicja — propozycja)',desc:'Dla B2B — tylko logowanie mailem firmowym (usunąć Google/Facebook/Apple). B2C może mieć wszystkie opcje, ale firmy i tak używają mailu firmowego. Zapisane do sprawdzenia.'}
+    ]},
+    {id:'bbi5',t:'screen',name:'Test z Kają (AI)',sub:'standard dla indywidualnych B2B',actor:'student',c:'nc-teal',tags:['action','auto'],note:'Dla B2B indywidualnych standardem jest tylko Kaja (rozmowa z AI). Test pisemny opcjonalnie na życzenie firmy. Planowane: po teście Kaja kieruje od razu do wyboru lektora.',pains:[
+      {who:'Student',desc:'Bez deadline\'u narzuconego przez firmę studenci zwlekają tygodniami z wypełnieniem testu. Onboarding się rozciąga.'},
+      {who:'CC',desc:'CC musi śledzić kto nie wypełnił i wysyłać dodatkowe przypomnienia lub dzwonić — praca manualna.'},
+      {who:'CC (Alicja)',desc:'Kaja czasem w ogóle nie działa — problem z ElevenLabs po stronie firmy (zapora sieciowa). CC "przymyka oko" i wtedy przypisuje pisemny ręcznie KAŻDEJ osobie po kolei. Jedna firma: gdyby było 800 osób, 800 razy ta sama akcja — brak batch.'},
+      {who:'CC',desc:'Gdy wyłącza się Kaję z powodu błędu trzeba pamiętać by usunąć test z profilu — inaczej systemowy mail "zrób test z Kają" idzie do studenta codziennie.'}
+    ]},
+    {id:'bbi5a',t:'decision',name:'Potwierdzenie\nkoordynatora?',sub:'czy osoba może zaczynać',actor:'',c:'',tags:[],note:'Niektóre firmy wymagają, żeby koordynator i/lub przełożony potwierdził, że osoba może rozpocząć onboarding przed utworzeniem kursu.',pains:[]},
+    {id:'bbi5b',t:'screen',name:'Osobny plik CC',sub:'test OK + potwierdzenie',actor:'CC',c:'nc-amber',tags:['system'],note:'Alicja trzyma osobny spreadsheet/Excel z informacją: test OK, potwierdzenie koordynatora OK/nie OK. Student wisi na drafcie do momentu potwierdzenia przełożonego.',pains:[
+      {who:'CC (Alicja)',desc:'Osobny plik Excel do śledzenia statusów — bo School nie pokazuje czy koordynator potwierdził rozpoczęcie. Student wisi na drafcie i nie ma widoczności.'}
+    ]},
+    {id:'bbi6',t:'screen',name:'Ankieta preferencji',sub:'student wypełnia samodzielnie',actor:'student',c:'nc-teal',tags:['action','auto'],note:'Dla indywidualnych — ankieta jest automatyczna po teście (dla grupowych nie ma). Student wypełnia: godziny, język ogólny/biznesowy, lektor PL/EN, native vs. nie-native.',pains:[
+      {who:'CC',desc:'Jeśli student nie wypełni ankiety, kurs wisi w statusie onboarding. Codzienne przypomnienia często ignorowane — CC musi dzwonić.'},
+      {who:'CC',desc:'Bez podpiętego kursu student nie umówi sobie lekcji sam (inaczej niż w B2C). Musi czekać aż CC zrobi mu draft i assign.'}
+    ]},
+    {id:'bbi7',t:'screen',name:'Draft — dobór lektora',sub:'range schedule > score',actor:'CC',c:'nc-purple',tags:['system'],note:'CC wchodzi w draft każdego studenta z osobna. Klika "Regenerate offers" — system pokazuje listę lektorów. CC patrzy głównie na range schedule (dostępność) — biorą tych z największym grafikiem. Score lektora (0-100) oficjalnie jest, ale CC go ignoruje.',pains:[
+      {who:'CC',desc:'Średni czas onboardingu do 1. lekcji: 15–20 dni (w skrajnych przypadkach ponad 20). Firma i student niecierpliwi.'},
+      {who:'CC',desc:'Przy 300 studentach naraz (duże firmy) — draft dla każdego z osobna jest skrajnie czasochłonny. Brak możliwości batch.'},
+      {who:'CC (Kuba)',desc:'Score lektora (gdzie 100 = max) niewiarygodny. Karol mówi że kiepski. Miał wejść projekt uwzględniający no-show, odwołania i oceny studentów — nie wiadomo co się z nim stało. Większość lektorów ma 100, pojedynczy 90 lub 80 — bez kontekstu dlaczego.'},
+      {who:'CC (Kuba)',desc:'Niemiecki: niedobór lektorów. Kuba musi dzwonić telefonicznie do pani, negocjować terminy, szukać lektora w "rezerwowej liście" (poza normalnym draftem). Czasem lektor nie wypada w drafcie, bo ma 5-min przerwę między lekcjami — dopiero rezerwowa lista go pokazuje.'},
+      {who:'CC',desc:'Draft działa tylko na najbliższy tydzień — "gdyby brał grafik miesięcznie, mieliłby się miesiącami". Ustalone z Karolem: tak to ma być. CC rezerwuje tylko pierwszą lekcję, bez sprawdzania cykliczności lektora w przyszłości.'}
+    ]},
+    {id:'bbi8',t:'screen',name:'Mail: lekcja zarezerwowana',sub:'+ info jak się poruszać po Space',actor:'system',c:'',tags:['mail'],note:'Po assign kursu system wysyła mail o zarezerwowanej lekcji. Wydaje się że razem z nim idzie drugi mail o tym jak się poruszać po platformie i jak się przygotować do lekcji. Do weryfikacji z Karolem.',pains:[]},
+    {id:'bbi9',t:'screen',name:'1. lekcja',sub:'koniec onboardingu',actor:'student',c:'nc-green',tags:['action'],note:'Pierwsza lekcja = koniec onboardingu. Nie ma automatycznego raportu dla koordynatora po 1. lekcji.',pains:[]},
+    {id:'bbi10',t:'screen',name:'Spotkanie po-onboardingowe',sub:'feedback, pytania, status',actor:'CC + koordynator',c:'nc-amber',tags:['call'],note:'Po zakończeniu onboardingu (gdy lekcje już ruszyły) CC umawia drugie spotkanie z koordynatorem. Celem jest feedback po pierwszych lekcjach, pytania, ewentualne korekty. Trzecie spotkanie — statusowe — po 3 miesiącach.',pains:[
+      {who:'CC (Kuba)',desc:'To nie jest "raport" — to spotkanie feedbackowe. Nie ma automatycznego raportu z informacją kto rozpoczął, kto skończył pierwszą lekcję itp. Wszystko manualne w trakcie spotkania.'},
+      {who:'CC (Zuza)',desc:'Zuza tworzy własny Excel z danymi o postępach i wysyła do klienta ręcznie co ~2 dni — bo biznes panel jest bezużyteczny dla firm z wieloma spółkami (Kometika: 18 podmiotów).'}
+    ]},
+    {id:'bbi11',t:'pill',name:'Koniec onboardingu',sub:'',actor:'',c:'',tags:[],note:'',pains:[]}
+  ]},
+  {id:'b2b-ag',name:'B2B · Dorośli · Grupowe',sector:'b2b',age:['adult','group'],color:'#0c6464',pt:18,nodes:[
+    {id:'bbg1',t:'screen',name:'CSV z flow grupowym',sub:'koordynator oznacza flow=group',actor:'koordynator',c:'',tags:['action','system'],note:'Tak samo jak indy — koordynator przesyła CSV z zaznaczonym flow grupowym. Kometika wysyła batche 50–150 studentów 2x w roku (co semestr). Nowa firma zapowiadana: 160 osób na zajęcia grupowe = 40 grup po 4 osoby.',pains:[
+      {who:'CC (Zuza)',desc:'Przy 20 grupach (jak Kometika) CC spędza pół dnia dziennie tylko na operacyjnej obsłudze. Zuza: "To jest masakra organizacyjna."'},
+      {who:'CC (Kuba)',desc:'Przy 160 osobach (40 grup) Kuba: "tak naprawdę powinienem wrócić z całej roboty i się tylko tym zajmować". Brak zasobów na taką skalę przy obecnym flow.'}
+    ]},
+    {id:'bbg2',t:'screen',name:'Import CSV → konta',sub:'te same błędy co indy',actor:'CC/system',c:'nc-red',tags:['system','mail'],note:'Import regularnie wywala błędy (powtórki nazwisk, duża litera w "lesson", spacje, hiperłącza, mail już w systemie).',pains:[
+      {who:'CC (Alicja)',desc:'Te same problemy co przy indy — gdy uczestnicy są "szybsi niż my" i sami zakładają konta, ich maile już są w systemie i import się sypie. CC musi ręcznie wywalać i podpinać pod firmę.'}
+    ]},
+    {id:'bbg3',t:'screen',name:'Test pisemny + Kaja',sub:'oba testy, dla grupy nie ma ankiety',actor:'student',c:'nc-teal',tags:['action','auto'],note:'OBECNY STAN: test pisemny + Kaja. Brak automatycznej ankiety preferencji (w przeciwieństwie do indy). PLANOWANE: tylko Kaja, opcjonalnie pisemny.',pains:[
+      {who:'Student',desc:'Długi test pisemny (20–30 min na wyższych poziomach) — studenci porzucają lub odkładają.'},
+      {who:'CC + Student',desc:'Dwa testy są uciążliwe. Wiele osób kończy tylko jeden test i myśli że gotowe — CC musi dzwonić i przypominać. Ludzie często nie wiedzą, że Kaję też trzeba zrobić.'},
+      {who:'CC',desc:'Kaja czasem nie działa (ElevenLabs, zapora firmy) — CC "przymyka oko", daje pisemny ręcznie i musi pamiętać usunąć Kaję z profilu, inaczej codzienny mail "zrób test z Kają" idzie dalej.'},
+      {who:'CC',desc:'Dla grup nie ma automatycznej ankiety preferencji — CC musi zbierać preferencje mailowo. Alicja proponuje: ankieta preferencji dla grupowych (godziny, native vs nie) = mniej chaosu, lepszy pre-grouping.'}
+    ]},
+    {id:'bbg4',t:'screen',name:'Grupowanie wg poziomu',sub:'CC — ręcznie w Excelu',actor:'CC',c:'nc-amber',tags:['system'],note:'CC ręcznie grupuje studentów wg poziomu. Standardowo 4 osoby, eksperymentalnie 6. Czasem łączą A1/A2, A2/A3 bo "różnica nie jest duża". Jeśli są tylko 2 osoby na danym poziomie — też trzeba coś wymyślić.',pains:[
+      {who:'CC (Zuza)',desc:'Brak narzędzia systemowego do grupowania — własny Excel. Czysto ręczna praca, przy 50+ studentach podatna na błędy.'},
+      {who:'CC (Alicja)',desc:'Czasem trzeba poprosić koordynatora o pomoc przy grupowaniu — bo koordynator wie kto jest managerem, kto w jakim dziale. Alicja: "nie może być manager z uczestnikiem, a ja nie wiem kto jest kto" — trzeba zapytać firmę.'}
+    ]},
+    {id:'bbg5',t:'decision',name:'Wyjątek\npoziomowy?',sub:'np. C1 w grupie B1',actor:'',c:'',tags:[],note:'Jeśli student znacząco odbiega poziomem — decyzja o wyśrodkowaniu materiałów lub indywidualnym kursie. Zależy też od budżetu firmy.',pains:[]},
+    {id:'bbg6',t:'screen',name:'Decyzja koordynatora',sub:'wyśrodkowanie lub indy',actor:'CC+koordynator',c:'nc-amber',tags:['call'],note:'CC pisze do koordynatora — to firma decyduje. Niektóre firmy: decyzję podejmuje koordynator. Inne: CC pisze bezpośrednio do uczestnika.',pains:[
+      {who:'CC',desc:'CC musi czekać na decyzję koordynatora — blokuje cały proces grupowania. Bez budżetu firmy nie ma indy, więc student może trafić do grupy na wyższym poziomie "lepiej do góry niż do dołu".'}
+    ]},
+    {id:'bbg7',t:'screen',name:'Ustalanie terminów — maile',sub:'chaotyczne wątki z 4+ osobami',actor:'CC + Studenci',c:'nc-red',tags:['mail','call'],note:'CC pisze do grupy z propozycją terminów. Studenci odpowiadają — każdy inaczej. Problem szczególnie gdy uczestnicy są z różnych działów (cykliczne spotkania blokują godziny).',pains:[
+      {who:'CC (Zuza)',desc:'Chaotyczne wątki mailowe: Zuza: "wspaniały wątek mailowy — moja propozycja, taka moja, taka moja, i nikt się z niczym nie zgadza."'},
+      {who:'CC (Kuba)',desc:'"Mejt może trwać rok i nigdy nie odpalimy tej grupy." Jeśli koordynator postawi sprawę "macie się porozumieć" i przekaże gotowy termin — jest szybciej. Różne działy się nie potrafią między sobą zgrać, a koordynator wie kto w jakim dziale — jemu łatwiej połączyć.'},
+      {who:'CC (Kuba)',desc:'Martyna była na urlopie. Kuba wysyłał tymczasem do 20 grup wiadomości z propozycjami terminów. Gdy Martyna wróciła — miała 20 wiadomości o tej samej treści w skrzynce. Żeby nie pomylić osób przy dodawaniu — pół dnia siedziała i się nie odzywała.'},
+      {who:'CC',desc:'Przy rzadkich językach (angielski A0 dla rumuńskich pracowników — mamy 2 lektorów) godziny cykliczne ograniczone — CC proponuje godziny, grupa musi się dopasować.'},
+      {who:'CC (Alicja — propozycja)',desc:'Zamiast wątków mailowych — ankieta preferencji dla grup (dni, godziny, native vs nie). Posegregowane automatycznie wg poziomu + dostępności. Luźna propozycja, do przemyślenia.'}
+    ]},
+    {id:'bbg8',t:'screen',name:'Tworzenie kursu w School',sub:'draft create new, trik z datą',actor:'CC',c:'nc-amber',tags:['system'],note:'W zakładce Draft → Create new CC wybiera firmę, ilość osób, duration, language, level, preferred start date. System dziwnie wymaga żeby data startu była DZIEŃ WCZEŚNIEJ niż planowany start (jeśli grupa ma się zacząć we wtorek — ustaw poniedziałek). Następnie dodaje studentów jeden po jednym.',pains:[
+      {who:'CC (Zuza)',desc:'Dodawanie studentów do kursu: każdy po kolei, wyszukiwany po nazwisku. Przy 20 grupach po 4 osoby = 80 ręcznych operacji. Przy 40 grupach (160 osób) = 160 operacji.'},
+      {who:'CC (Zuza)',desc:'Ustawianie kursów "bardzo nieintuicyjne". Każda pomyłka w ustawieniach = błędny kurs do ręcznej poprawy.'},
+      {who:'CC (Kuba)',desc:'Preferowana data startu: trzeba ustawić dzień wcześniej niż docelowy start. "No bo tak. Ważne żeby działało po prostu." Nikt nie wie dlaczego.'},
+      {who:'CC (Alicja)',desc:'Przy 20+ grupach łatwo się pomylić — "można się jebnąć", kto do której grupy ma być przypisany.'}
+    ]},
+    {id:'bbg9',t:'screen',name:'Assign lektora (nie Send offer)',sub:'dla grup — bezpośrednio Assign',actor:'CC',c:'nc-purple',tags:['system','call'],note:'WAŻNE: dla grup CC robi Assign bezpośrednio (nie Send offer jak przy indy). Powód: "byśmy się z tym pojali jeszcze dłużej". Grupy 6-osobowe dodatkowo wymagają instrukcji od działu metodycznego.',pains:[
+      {who:'CC',desc:'Grupy 6-osobowe wymagają dodatkowego kroku przez dział metodyczny — znacznie wydłuża cały proces doboru lektora.'},
+      {who:'CC',desc:'Range schedule (dostępność w grafiku) jest głównym kryterium. Score lektora ignorowany — Karol mówi że niewiarygodny. Native speaker często problem — grupy wymagają cyklicznego terminu, a nativeów mało.'}
+    ]},
+    {id:'bbg10',t:'screen',name:'Mail: lekcja zarezerwowana',sub:'+ info jak się poruszać po Space',actor:'system',c:'',tags:['mail'],note:'Po stworzeniu kursu wychodzi mailing do grupy: witaj we Fluent.be, przejdź do Student Space, jak się przygotować do lekcji, lekcja zarezerwowana.',pains:[]},
+    {id:'bbg11',t:'screen',name:'1. lekcja grupowa',sub:'koniec onboardingu',actor:'student',c:'nc-green',tags:['action'],note:'Pierwsza lekcja grupowa = koniec onboardingu.',pains:[]},
+    {id:'bbg12',t:'screen',name:'Spotkanie po-onboardingowe',sub:'feedback, pytania, status',actor:'CC + koordynator',c:'nc-amber',tags:['call'],note:'CC umawia drugie spotkanie z koordynatorem po starcie lekcji — feedback po pierwszych lekcjach. Trzecie spotkanie statusowe po 3 miesiącach. To NIE są automatyczne raporty — to żywe spotkania.',pains:[
+      {who:'CC (Kuba)',desc:'Kuba: "nigdy nie wysyłałem żadnego raportu". To co Zuza nazywa "raportem" to spotkanie statusowe/feedbackowe. Nie ma automatycznego maila z info kto rozpoczął, kto po 1. lekcji itp.'},
+      {who:'CC (Zuza)',desc:'Zuza tworzy własny Excel z postępami i wysyła ręcznie co ~2 dni — bo biznes panel bezużyteczny dla firm z wieloma spółkami (Kometika: 18 podmiotów).'}
+    ]},
+    {id:'bbg13',t:'pill',name:'Koniec onboardingu',sub:'',actor:'',c:'',tags:[],note:'',pains:[]}
+  ]},
+  {id:'b2b-new',name:'B2B · Dodanie nowej osoby do istniejącej firmy',sector:'b2b',age:['adult','indy','group'],color:'#0c6464',pt:4,nodes:[
+    {id:'bbn1',t:'pill',name:'Firma wrzuca nowych pracowników',sub:'poza onboardingiem',actor:'koordynator',c:'',tags:['action'],note:'Firma już istnieje w systemie, chce dodać kolejnych pracowników. Flow różni się między indy i grupowym.',pains:[]},
+    {id:'bbn2',t:'screen',name:'Dodanie osoby',sub:'mail, CSV, import — jak zawsze',actor:'CC',c:'',tags:['system'],note:'Koordynator wysyła info: osoba, mail, ewentualnie CSV. Import do School, test itp. — ten sam flow co przy nowej firmie.',pains:[]},
+    {id:'bbn3',t:'decision',name:'Indy\nczy grupa?',sub:'',actor:'',c:'',tags:[],note:'',pains:[]},
+    {id:'bbn4',t:'screen',name:'Indy: idzie własnym życiem',sub:'auto ankieta, draft, lekcja',actor:'student',c:'nc-teal',tags:['action','auto'],note:'Dla indy nic się nie zmienia — osoba dostaje ankietę preferencji automatycznie, CC robi draft i assign gdy wypełni.',pains:[]},
+    {id:'bbn5',t:'screen',name:'Grupa: task + mail do koordynatora',sub:'CC śledzi, proponuje grupę',actor:'CC',c:'nc-amber',tags:['system','mail'],note:'Dla grupowego: CC zapisuje taska "sprawdź czy wykonała test". Gdy student po teście, CC pisze do koordynatora LUB bezpośrednio do uczestnika (zależy od firmy): "Pani Krysia skończyła CT z takim wynikiem, proponuję grupę A/B/C".',pains:[
+      {who:'CC (Alicja)',desc:'CC musi ręcznie śledzić taska dla każdego nowego pracownika. Brak systemowego sygnału "test zakończony, proponuj grupę".'}
+    ]},
+    {id:'bbn6',t:'screen',name:'Dołączenie do istniejącej grupy',sub:'w trakcie trwania kursu',actor:'CC',c:'nc-amber',tags:['system'],note:'Student dołącza do grupy nieważne na jakim etapie grupa jest. Jeśli poziom B1-2, a grupa przy temacie 28 (prawie B1-2) — "nadrabiaj, albo zdążysz albo nie". Jeśli nie — proponują niższy poziom (B1-1). Ostateczna decyzja: firma (budżet).',pains:[
+      {who:'Student',desc:'Student dołącza do trwającej grupy bez onboardingu w tę konkretną grupę — musi nadrobić materiał sam. Może trafić na poziom niższy niż osiągnął.'}
+    ]},
+    {id:'bbn7',t:'pill',name:'Koniec',sub:'',actor:'',c:'',tags:[],note:'',pains:[]}
+  ]},
+  {id:'b2b-cc-int',name:'B2B · Onboarding CC (wewnętrzny)',sector:'b2b',age:['adult'],color:'#b52828',pt:3,nodes:[
+    {id:'bbcc1',t:'pill',name:'Nowa osoba w CC',sub:'Natalka, Alicja, Kuba',actor:'CC',c:'',tags:['action'],note:'Nowa osoba dołącza do zespołu CC B2B. Szkolenie flow/narzędzi/procesu.',pains:[]},
+    {id:'bbcc2',t:'screen',name:'"Wrzucenie na głęboką wodę"',sub:'brak strukturyzowanego szkolenia',actor:'CC',c:'nc-red',tags:['action'],note:'Kuba, Alicja: "raczej wrzucanie na głęboką wodę". Brak formalnego programu szkolenia. Ktoś z zespołu (np. Wika) siada obok i tłumaczy.',pains:[
+      {who:'CC (Kuba + Alicja)',desc:'Brak strukturyzowanego onboardingu dla nowych osób w CC. "Jak my przychodziliśmy do pracy — wrzucanie na głęboką wodę." Natalka jest najświeższa — do niej trzeba iść żeby zweryfikować czego brakuje.'},
+      {who:'CC',desc:'Brak dokumentacji flow, edge case\'ów (11Labs, Kometika, Rumunia, niemiecki, score lektora), ukrytych trików systemu (data dzień wcześniej w drafcie, shift+click).'},
+      {who:'Cała organizacja',desc:'Wiedza o procesie rozproszona między Zuzą, Kubą, Alicją, Karolem, Martyną, Natalką — nikt nie ma pełnego obrazu. Zuza robi raporty, Kuba pierwsze spotkanie, Alicja inny sposób — brak wspólnego standardu.'}
+    ]},
+    {id:'bbcc3',t:'pill',name:'Po ~tygodniu samodzielnie',sub:'z błędami',actor:'CC',c:'',tags:[],note:'',pains:[]}
+  ]},
+  {id:'cx-contact',name:'Przekierowania i kontakt z CC — problemy przekrojowe',sector:'both',age:['adult','kids','indy','group'],color:'#b52828',pt:6,nodes:[
+    {id:'cx1',t:'screen',name:'Klient dzwoni do Sales po zakupie',sub:'bo nie zna innego numeru',actor:'klient',c:'nc-red',tags:['action'],note:'Klient zapamiętał tylko numer sprzedawcy. Dzwoni z pytaniem technicznym lub o lekcję. Kuba: "to bardziej występuje w B2C niż B2B".',pains:[
+      {who:'Klient',desc:'Dlaczego muszę dzwonić do 10 różnych osób? Raz do pani Sylwii, raz oddzwania ktoś inny. Brak ciągłości kontaktu.'},
+      {who:'Sales',desc:'Sales nie odbiera od klientów po zakupie — "etap się zakończył". Klient sfrustrowany brakiem odpowiedzi.'}
+    ]},
+    {id:'cx2',t:'screen',name:'Sales pisze do CC na Zoomie',sub:'"prosi o kontakt" — bez kontekstu',actor:'Sales',c:'nc-red',tags:['system'],note:'Sales informuje CC przez kanał wewnętrzny. Klient czeka. Brak przekazania kontekstu co jest problemem.',pains:[
+      {who:'CC',desc:'CC musi odgadnąć z czym dzwoni klient. Brak przekazania kontekstu przez Sales.'},
+      {who:'Klient',desc:'Klient nie rozumie czemu po zakupie "etap się zakończył" i nikt do niego nie dzwoni bezpośrednio.'}
+    ]},
+    {id:'cx3',t:'screen',name:'Numer CC schowany w platformie',sub:'ikona "?" → znaleziona dopiero po kliknięciu',actor:'klient',c:'nc-red',tags:['action'],note:'Numer infolinii dostępny po kliknięciu ikony "?" w prawym górnym rogu Student Space — całkowicie niewidoczne dla nowych użytkowników.',pains:[
+      {who:'Klient 50+',desc:'Klienci starsi nie mogą znaleźć numeru. Piszą do Kai myśląc że to support. Chcą przez nią odwołać lekcję.'},
+      {who:'CC (Karol)',desc:'Karol podaje numer prywatnie po pierwszej lekcji — potem klienci dzwonią do niego bezpośrednio przez cały czas trwania kursu.'}
+    ]},
+    {id:'cx4',t:'screen',name:'Pisanie do Kai zamiast do CC',sub:'Kaja odbiera zgłoszenia techniczne',actor:'klient',c:'nc-red',tags:['action'],note:'Klienci piszą do Kai z prośbą o odwołanie lekcji, zgłoszenie bugów, pytania o fakturę — myślą że to chatbot supportu.',pains:[
+      {who:'Klient',desc:'Klienci są przyzwyczajeni do chatbotów wszędzie — "gdzieś musi być chat". Nie zostają poinformowani że Kaja to asystent nauki, nie support.'},
+      {who:'CC',desc:'CC dostaje escalacje od klientów którzy nie dostali odpowiedzi od "supportu" (czyli Kai) i są zdezorientowani.'}
+    ]},
+    {id:'cx5',t:'screen',name:'Brak help desku / chatbotu FAQ',sub:'propozycja — nie zaimplementowana',actor:'',c:'nc-red',tags:[],note:'80% zapytań do CC dotyczy prostych spraw: jak odwołać lekcję, jak zmienić lektora, gdzie są materiały.',pains:[
+      {who:'CC',desc:'Propozycja: chatbot z FAQ obsługujący ~80% typowych pytań. Uwolniłoby to CC od powtarzalnych zgłoszeń.'},
+      {who:'Klient',desc:'Klient musi dzwonić na infolinię w sprawie każdej prostej kwestii. Brak możliwości samoobsługi frustruje.'}
+    ]},
+    {id:'cx6',t:'screen',name:'Miszmasz B2C/B2B',sub:'klient indy bierze fakturę na firmę',actor:'klient',c:'nc-red',tags:['action'],note:'Klient B2C bierze fakturę na firmę i "w swoich oczach" jest biznesowy → dzwoni na infolinię B2B. CC B2B sprawdza w School, widzi że nie jest podpięty pod żadną firmę → przekazuje do Agaty (B2C).',pains:[
+      {who:'Klient',desc:'Klient myśli że jest biznesowy ale nie podlega pod dział B2B (brak umowy). Dzwoni wielokrotnie do niewłaściwego działu.'},
+      {who:'CC (Alicja)',desc:'"My go nie obsługujemy" — Alicja musi przekierowywać tych klientów. Brak wyraźnego kryterium dla klienta "czy jesteś B2B czy B2C".'}
+    ]}
+  ]}
+];
+
+let fSec='all', fAg='all', painMode=false;
+
+function visS(){return S.filter(s=>{
+  const so=fSec==='all'||s.sector===fSec||s.sector==='both';
+  const ao=fAg==='all'||s.age.includes(fAg);
+  return so&&ao;
+});}
+
+function renderAll(){renderNav();renderCanvas();document.getElementById('pain-total').textContent=S.reduce((a,s)=>a+s.pt,0);}
+
+function renderNav(){
+  document.getElementById('nav-list').innerHTML=visS().map(s=>`
+    <div class="nav-item" onclick="goTo('${s.id}')">
+      <div class="nav-dot" style="background:${s.color}"></div>
+      <div class="nav-name">${s.name}</div>
+      ${s.pt>0?`<div class="nav-cnt">⚠ ${s.pt}</div>`:''}
+    </div>`).join('');
+}
+
+function renderCanvas(){
+  document.getElementById('canvas').innerHTML=visS().map(s=>{
+    const sc=s.sector==='b2c'?'s-b2c':s.sector==='b2b'?'s-b2b':'s-cross';
+    const nodes=s.nodes.map((n,i)=>(i>0?`<div class="conn"><div class="conn-line"></div>${n.arrowLabel?`<div class="conn-lbl">${n.arrowLabel}</div>`:''}</div>`:'')+rNode(n)).join('');
+    return `<div class="jsec" id="sec-${s.id}">
+      <div class="jsec-head" onclick="togSec('${s.id}')">
+        <span class="caret open" id="cr-${s.id}">▶</span>
+        <span class="sec-tag ${sc}">${s.sector.toUpperCase()}</span>
+        <span class="sec-name">${s.name}</span>
+        ${s.pt>0?`<span class="sec-pain">⚠ ${s.pt} problemów</span>`:''}
+      </div>
+      <div class="jsec-body" id="bd-${s.id}"><div class="flow">${nodes}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function rNode(n){
+  const hp=n.pains&&n.pains.length>0;
+  const pd=hp?`<div class="pain-dot" onclick="event.stopPropagation();tpp('pp${n.id}')"></div>`:'';
+  const pp=hp?`<div class="ppop" id="pp${n.id}"><strong>⚠ bolączki (${n.pains.length})</strong>${n.pains.map(p=>`<div class="ppi"><div class="ppwho">${p.who}</div>${p.desc}</div>`).join('')}</div>`:'';
+  const tags=(n.tags||[]).map(t=>{const m={mail:'t-mail',auto:'t-auto',call:'t-call',action:'t-action',system:'t-system'};const l={mail:'mail',auto:'auto',call:'CC call',action:'akcja',system:'system'};return`<span class="tag ${m[t]||''}">${l[t]||t}</span>`;}).join('');
+  const tagsH=tags?`<div class="ntags">${tags}</div>`:'';
+  const actH=n.actor?`<div class="nactor">${n.actor}</div>`:'';
+  const dim=(painMode&&!hp&&n.t!=='pill')?' dim':'';
+  if(n.t==='pill')return`<div class="nwrap"><div class="npill${painMode&&!hp?' dim':''}" onclick="od('${n.id}')"><span>${n.name}</span></div>${pd}${pp}</div>`;
+  if(n.t==='decision')return`<div class="nwrap"><div class="ndecision${dim}" onclick="od('${n.id}')"><div class="ndecision-in"><span>${n.name}</span></div></div>${pd}${pp}</div>`;
+  return`<div class="nwrap"><div class="ncard ${n.c||''}${dim}" onclick="od('${n.id}')">
+    <div class="ntype">krok</div><div class="nname">${n.name}</div>
+    ${n.sub?`<div class="nsub">${n.sub}</div>`:''}${actH}${tagsH}
+  </div>${pd}${pp}</div>`;
+}
+
+function togSec(id){const b=document.getElementById('bd-'+id);const cr=document.getElementById('cr-'+id);const c=b.style.display==='none';b.style.display=c?'':'none';cr.classList.toggle('open',c);}
+function goTo(id){document.getElementById('sec-'+id)?.scrollIntoView({behavior:'smooth',block:'start'});}
+
+function fSector(s){fSec=s;['all','b2c','b2b'].forEach(f=>document.getElementById('f-'+f)?.classList.toggle('on',f===s));renderAll();}
+function fAge(a){fAg=a;['all','adult','kids','indy','group'].forEach(f=>document.getElementById('fa-'+f)?.classList.toggle('on',f===a));renderAll();}
+
+function tpp(id){document.querySelectorAll('.ppop').forEach(p=>{if(p.id!==id)p.classList.remove('show')});document.getElementById(id)?.classList.toggle('show');}
+
+function togglePainMode(){painMode=!painMode;renderCanvas();}
+
+function fn(id){for(const s of S){const n=s.nodes.find(n=>n.id===id);if(n)return n;}return null;}
+
+function od(id){
+  const n=fn(id);if(!n)return;
+  document.getElementById('d-name').textContent=n.name;
+  document.getElementById('d-sub').textContent=n.sub||'—';
+  const tags=(n.tags||[]).map(t=>{const m={mail:'t-mail',auto:'t-auto',call:'t-call',action:'t-action',system:'t-system'};const l={mail:'mail',auto:'auto codziennie',call:'CC call',action:'akcja',system:'systemowe'};return`<span class="tag ${m[t]||''}" style="font-size:10px;padding:2px 7px">${l[t]||t}</span>`;}).join(' ');
+  const pb=(n.pains||[]).map(p=>`<div class="pblock"><div class="pwho">⚠ ${p.who}</div><div class="pdesc">${p.desc}</div></div>`).join('');
+  const cb=(n.comms||[]).map(c=>{
+    const cls='cb-'+(c.status==='bug'?'bug':c.status==='manual'?'manual':c.type==='sms'?'sms':'mail');
+    const tcls=c.status==='bug'?'tb':c.status==='manual'?'tmn':c.type==='sms'?'ts':'tm';
+    const tlbl=c.status==='bug'?'BUG':c.status==='manual'?'RĘCZNE':c.type==='sms'?'SMS':'MAIL';
+    const meta=[];
+    if(c.recipient)meta.push('→ '+c.recipient);
+    if(c.trigger)meta.push('trigger: '+c.trigger);
+    if(c.frequency)meta.push('częst.: '+c.frequency);
+    return `<div class="cblock ${cls}"><span class="cbtype ${tcls}">${tlbl}</span><span class="cbsubject">${c.subject}</span>${meta.length?`<div class="cbmeta">${meta.join(' · ')}</div>`:''}${c.note?`<div class="cbmeta" style="color:var(--text);font-family:inherit;font-size:11px;margin-top:5px">${c.note}</div>`:''}</div>`;
+  }).join('');
+  document.getElementById('d-body').innerHTML=`
+    ${tags?`<div class="dsec"><div class="dslbl">Tagi</div><div style="display:flex;flex-wrap:wrap;gap:4px">${tags}</div></div>`:''}
+    ${n.actor?`<div class="dsec"><div class="dslbl">Aktor</div><div class="dval">${n.actor}</div></div>`:''}
+    ${n.note?`<div class="dsec"><div class="dslbl">Kontekst</div><div class="dval">${n.note}</div></div>`:''}
+    ${cb?`<div class="dsec"><div class="dslbl" style="color:var(--accent)">Komunikacja wychodząca</div>${cb}</div>`:''}
+    <div class="dsec"><div class="dslbl" style="${pb?'color:var(--red)':''}">Bolączki procesu</div>${pb||'<div style="font-size:11px;color:var(--text3)">Brak zidentyfikowanych problemów w tym kroku.</div>'}</div>
+  `;
+  document.getElementById('detail').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeDetail(){document.getElementById('detail').classList.remove('open');document.getElementById('overlay').classList.remove('show');document.querySelectorAll('.ppop').forEach(p=>p.classList.remove('show'));}
+document.addEventListener('click',e=>{if(!e.target.classList.contains('pain-dot'))document.querySelectorAll('.ppop').forEach(p=>p.classList.remove('show'));});
+
+// ═══════════════════════════════════════════════════════════════
+// ROADMAP — 4 EPIKI ze zburzy mózgów (B+C+D dla B2B grupowego)
+// ═══════════════════════════════════════════════════════════════
+const EPICS=[
+  {
+    id:'e1',num:'01',tier:'quick',tierLbl:'Quick win',
+    title:'School 2.0 dla grup',
+    tldr:'Przebudowa narzędzia CC, żeby stworzenie 40 grup nie zajmowało dwóch dni klikania.',
+    why:'Dziś Zuza i Kuba tworzą grupy "na piechotę" — przy 20 grupach (Kometika) to pół dnia Zuzy dziennie, przy zapowiadanej firmie 160 osób = 40 grup to "musiałbym wrócić z całej roboty i tylko tym się zajmować" (Kuba). Każda grupa to 80+ kliknięć: szukaj studenta, dodaj, szukaj lektora, send offer, powtórz 30 razy. W procesie pojawiają się triki (shift+click, data "dzień wcześniej"), których nawet nikt oficjalnie nie zapisał.',
+    what:'Przebudowujemy widok tworzenia kursu grupowego w School. Multi-select studentów zamiast wyszukiwania po jednym, batch create "stwórz N grup z CSV", jednoklikowa wysyłka ofert do wielu lektorów. Plus audit quirków systemu (dziwne datowanie, znikające okna), żeby przestały być folklorem.',
+    whoSees:'Widzi to wyłącznie CC — student i koordynator nie zauważają różnicy. To czysto wewnętrzne narzędzie.',
+    oneNumber:'Setup grupy spada z ~1h do ~15 min. Przy 40 grupach: odzyskujemy ~25h pracy CC w tygodniu startu.',
+    cost:'3-6 tygodni realizacji. Wszystko w obecnym stacku (Vue + istniejący backend), nie wymaga zewnętrznych integracji ani dodatkowych zespołów.',
+    risks:'Niewielkie. Największe: przy naprawie quirków można odkryć że któryś "dziwny" behaviour coś podtrzymuje — potrzebny porządny regression testing.',
+    items:[
+      {n:6,name:'Batch create: "stwórz N grup z CSV"',tier:'strategic'},
+      {n:8,name:'Multi-select studentów przy tworzeniu grupy',tier:'quick'},
+      {n:10,name:'Send offer do wielu lektorów jednym klikiem',tier:'quick'},
+      {n:7,name:'Template grupy (duplicate from existing)',tier:'fill'},
+      {n:9,name:'Audit i naprawa quirków systemu',tier:'fill'},
+    ],
+    roleFocus:{
+      ceo:'Bez tego nie dowieziemy Kometiki (150 osób) ani nowej firmy (160) jednoosobowym CC. Pivot na duże B2B wymaga tego jako fundamentu.',
+      cto:'6-8 sprintów dla zespołu frontend + niewielkie zmiany backendu. Żadnych nowych technologii. Realnie jeden 2-osobowy team może to zrobić równolegle do innej pracy.',
+      po:'Zaczynamy od shadowing Zuzy przez 2 dni (zobaczyć realne flow). Potem user stories dla pomysłów 8 i 10 jako pierwsze — najniższy effort, największy ROI. Pomysł 6 (batch CSV) jako "big bet" na końcu epiku.'
+    }
+  },
+  {
+    id:'e2',num:'02',tier:'strategic',tierLbl:'Strategic bet',
+    title:'Koniec z chaotycznymi mailami',
+    tldr:'System do ustalania terminów grupy — zamiast wątków mailowych gdzie nikt się na nic nie zgadza.',
+    why:'Ustalanie terminu dla grupy 4-osobowej dzieje się dziś w mailu. CC pisze propozycję → student A proponuje swoje terminy → student B nie może → C się nie odzywa → wracamy do początku. Kuba: "mejt może trwać rok i nigdy nie odpalimy grupy". Martyna po urlopie miała 20 takich wątków do poukładania — pół dnia się nie odzywała. Student w tym czasie traci motywację, firma pyta "kiedy w końcu zaczniemy", CC dzwoni do wszystkich.',
+    what:'Zamiast mailów: ankieta dostępności (siatka dni × godzin, zaznacz wszystkie swoje opcje) → system agreguje → CC widzi od razu gdzie jest overlap. Dla grup zaczynających: najpierw przypisujemy lektora, potem proponujemy jego 3-4 cykliczne sloty do głosowania. Deadline 72h na decyzję — potem koordynator firmy decyduje za zespół.',
+    whoSees:'Student dostaje nowy ekran ankiety. Koordynator dostaje widok statusu ("3/4 osób już wybrało"). CC dostaje pulpit agregacji — widzi gdzie kliknąć "zatwierdź grupę".',
+    oneNumber:'Time-to-first-lesson dla grupowych: z obecnych kilku tygodni do 3-5 dni od kompletu studentów.',
+    cost:'4-8 tygodni. Ankieta dostępności i deadline (pomysły 1, 3) — szybko, 2-3 tygodnie. Odwrócenie kolejności i slot-picker (pomysły 2, 5) — wymaga UX research i prototypu, 4-5 tygodni.',
+    risks:'Średnie. Kluczowe: czy studenci będą wypełniać ankietę ochotniczo. Mitigacja: koordynator może wymusić deadline przez firmę. Second-order risk: odkryjemy edge case\'y (np. Rumunia A0 gdzie lektor dyktuje godziny) i trzeba będzie przewidzieć tryb "lektor-first".',
+    items:[
+      {n:1,name:'Ankieta dostępności z siatką dni × godzin',tier:'quick'},
+      {n:2,name:'Odwrócenie kolejności: lektor → głosowanie na sloty',tier:'strategic'},
+      {n:3,name:'Deadline 72h na wybór slotu',tier:'quick'},
+      {n:5,name:'Slot-picker à la Calendly dla grupy',tier:'strategic'},
+    ],
+    roleFocus:{
+      ceo:'Skrócenie time-to-first-lesson to wprost retencja i NPS. Dziś tracimy studentów którzy czekają 4+ tygodni na start grupy. To widać w kontraktach — koordynator firmy patrzy czy "coś się dzieje".',
+      cto:'Nowy ekran studenta + nowy widok CC + logika agregacji. Plus integracja z kalendarzami lektorów dla cyklicznych slotów. Szacunkowo 8-10 sprintów dla 1-1.5 zespołu.',
+      po:'Zacznij od discovery: 5 rozmów ze studentami i 3 z koordynatorami o tym jak DZIŚ ustalają terminy. Potem prototyp ankiety w Figma i test na Kometice (już ich mamy, są chętnym partnerem).'
+    }
+  },
+  {
+    id:'e3',num:'03',tier:'strategic',tierLbl:'Strategic bet',
+    title:'Coordinator Cockpit',
+    tldr:'Biznes panel 2.0 — koordynator firmy przejmuje część pracy, której dziś CC nie powinno robić.',
+    why:'Obecny biznes panel jest bezużyteczny dla firm z wieloma spółkami — Kometika ma 18 podmiotów, koordynator musiałby klikać przez każdy osobno żeby zobaczyć swoich ludzi. W praktyce nikt tego nie robi, więc Zuza ręcznie tworzy Excel i wysyła mailem co 2 dni. Plus: koordynator WIE rzeczy, których CC nie wie — kto jest menadżerem kogo, kto w jakim dziale, kto ma cykliczne spotkania. Zamiast tę wiedzę zbierać mailem od koordynatora — dajmy mu narzędzie żeby mógł sam zdecydować.',
+    what:'Nowy panel koordynatora: widok "moi ludzie i ich preferencje", możliwość grupowania wg poziomu (CC proponuje, koordynator modyfikuje), decision support przy wyjątkach poziomowych ("ten student C1 pasuje do tych 3 grup"), waitroom dla niedokompletowanych grup (widać status zamiast "gdzieś to się kisi"). Kluczowa zmiana: koordynator staje się PARTNEREM w procesie, nie tylko odbiorcą raportów.',
+    whoSees:'Koordynator firmy dostaje całkowicie nowy panel. CC dostaje odciążenie — ~40% dzisiejszej pracy operacyjnej przesuwa się na klienta. Klient widzi status live.',
+    oneNumber:'Redukcja ręcznej pracy raportowej CC o ~40%. Koniec z Excelem wysyłanym co 2 dni. Koordynator otrzymuje narzędzie produktowe zamiast maila z załącznikiem.',
+    cost:'8-12 tygodni. To jest duża zmiana — nowe role/permissions, nowe widoki, nowa logika "kto może co". Warto zacząć od research z koordynatorami (Kometika jako partner walidacyjny).',
+    risks:'Najwyższe w rankingu. Trzy zagrożenia: (1) koordynatorzy mogą NIE CHCIEĆ dodatkowej pracy ("przecież wy to robicie"), (2) design permissions wymaga decyzji produktowej którą robi biznes, nie tech, (3) bez validacji na Kometice ryzykujemy że zbudujemy nieużywany feature.',
+    items:[
+      {n:4,name:'Widok koordynatora "moi ludzie + preferencje"',tier:'strategic'},
+      {n:12,name:'Koordynator jako grupujący (decyzyjny)',tier:'strategic'},
+      {n:13,name:'Waitroom/Holding pool dla niedokompletowanych grup',tier:'strategic'},
+      {n:14,name:'Decision support przy wyjątku poziomowym',tier:'fill'},
+    ],
+    roleFocus:{
+      ceo:'Decyzja strategiczna: czy koordynator firmy jest AKTYWNYM uczestnikiem procesu czy pasywnym odbiorcą. Dziś jest pasywny i przeciążamy nasz zespół. Jeśli przejdziemy na aktywny — biznes panel staje się przewagą sprzedażową ("nasz panel, nie ich Excel"). To również podstawa dla upsellu większych kontraktów.',
+      cto:'Największa pozycja kosztowa z roadmapy. Nowy system permissions, nowe widoki, potencjalnie nowy serwis. Realnie: 12+ sprintów dla 2 zespołów lub 20+ dla jednego. Rekomenduję: najpierw epik 1 i 2, potem ten (wtedy istnieją dane które ten panel pokazuje).',
+      po:'Kluczowy moment: zaplanuj 3-4 wywiady z koordynatorami (Kometika, ktoś mniejszy) ZANIM ruszycie z implementacją. Odpowiedź na pytanie "czy chcą grupować sami" warunkuje wszystko dalej. Do walidacji pomysłów wystarczy Figma + 30 min rozmowy.'
+    }
+  },
+  {
+    id:'e4',num:'04',tier:'ambitious',tierLbl:'Ambitne',
+    title:'Auto-Grouping Engine',
+    tldr:'Algorytm który sam proponuje grupy — na podstawie testów, preferencji i danych HR.',
+    why:'Przy 160 osobach w jednej firmie (40 grup) jednoosobowe CC nie ma szans manualnie dobrać grup wg poziomów, preferencji terminowych, relacji manager/uczestnik i dostępności lektorów. Zuza dziś robi to ręcznie w Excelu — podatne na błędy ("można się jebnąć", cytat Alicji). Przy skalowaniu na wiele takich firm to staje się pojedynczy punkt awarii całego procesu.',
+    what:'Algorytm proponujący grupy na podstawie wszystkich dostępnych wejść: wyniki testów, ankiety preferencji (z epiku 2), dane HR od koordynatora (z epiku 3), grafiki lektorów, constraints firmy ("manager nie z uczestnikiem"). CC lub koordynator tylko akceptuje propozycję lub robi korekty. To NIE jest "AI robi wszystko" — to "algorytm robi pierwsze 80%, człowiek robi ostatnie 20%".',
+    whoSees:'CC dostaje nowy widok "propozycje grup do zatwierdzenia". Koordynator (w wariancie z epiku 3) może modyfikować. Student dostaje szybszy onboarding — nie czeka aż CC skończy pracę na innych grupach.',
+    oneNumber:'Jedno CC obsługuje 200+ osób w jednej firmie (dziś realnie 40-60). Ewentualnie: nowa firma 160 osób od otrzymania CSV do gotowych grup = 1 dzień zamiast 2 tygodni.',
+    cost:'3-6 miesięcy BUDOWY (algorytmika + edge cases + integracje). Ale realny koszt to też 2-3 miesiące PRZED — bo bez epików 1-3 algorytm nie ma wejść (ankiety preferencji nie istnieją, dane koordynatora są w mailach).',
+    risks:'Najwyższe w sensie technicznym, ale niższe w sensie biznesowym (bo budujemy na już zwalidowanym fundamencie). Kluczowe: edge case\'y (Rumunia A0, wyjątki poziomowe, firmy z constraints) wymagają dobrze opisanej logiki. Drugie ryzyko: "czy to nie jest za ambitne dla zespołu 8 dev" — tak, może być. Dlatego na 4. miejscu.',
+    items:[
+      {n:11,name:'Auto-grupowanie wg poziomu + preferencji + constraints firmy',tier:'ambitious'},
+    ],
+    roleFocus:{
+      ceo:'To jest moat konkurencyjny. Preply, GoFluent, Busuu for Business nie mają czegoś takiego — oni są marketplace\'ami. My możemy być "EdTechem dla dużych HRów, którzy dają nam listę i dostają gotowe grupy". To zmienia pozycję sprzedażową.',
+      cto:'Dużo. Realistycznie: R&D z jednym senior eng + data/ML (potencjalnie outsource lub konsultant). Nie wchodź w to zanim epiki 1-3 nie dadzą wejść — inaczej algorytm karmi się fantazją.',
+      po:'Nie zaczynaj tego w Q2. Faktyczny moment startu: gdy epiki 1-3 dają stabilne dane wejściowe (ankiety wypełniają się, panel koordynatora zbiera dane HR). Wtedy pilot na JEDNEJ firmie (Kometika), potem rollout.'
+    }
+  },
+];
+
+let currentView='journey';
+
+function setView(v){
+  currentView=v;
+  document.getElementById('vt-journey').classList.toggle('on',v==='journey');
+  document.getElementById('vt-roadmap').classList.toggle('on',v==='roadmap');
+  document.getElementById('vt-comms').classList.toggle('on',v==='comms');
+  document.getElementById('sb-journey-controls').style.display=v==='journey'?'':'none';
+  document.getElementById('sb-roadmap-controls').style.display=v==='roadmap'?'':'none';
+  document.getElementById('sb-comms-controls').style.display=v==='comms'?'':'none';
+  document.getElementById('canvas').style.display=v==='journey'?'':'none';
+  document.getElementById('roadmap-canvas').style.display=v==='roadmap'?'':'none';
+  document.getElementById('comms-canvas').style.display=v==='comms'?'':'none';
+  if(v==='roadmap')renderRoadmap();
+  if(v==='comms')renderComms();
+}
+
+let commsFilter={seg:'all',type:'all'};
+function setCommsFilter(k,v){
+  commsFilter[k]=v;
+  if(k==='seg'){
+    ['all','b2c-ai','b2c-ag','b2c-kids'].forEach(s=>document.getElementById('cmf-'+s)?.classList.toggle('on',s===v));
+  }else{
+    ['all','mail','sms','bug','manual'].forEach(t=>document.getElementById('cmt-'+t)?.classList.toggle('on',t===v));
+  }
+  renderComms();
+}
+
+function setRoleView(v){
+  currentRole=v;
+  ['all','ceo','cto','po'].forEach(r=>document.getElementById('rv-'+r)?.classList.toggle('on',r===v));
+  document.querySelectorAll('.role-row').forEach(row=>{
+    const role=row.dataset.role;
+    row.classList.toggle('hidden',v!=='all'&&role!==v);
+  });
+}
+
+let currentRole='all';
+
+function renderRoadmap(){
+  // nav
+  const nav=document.getElementById('epic-nav');
+  nav.innerHTML=EPICS.map(e=>`<div class="nav-epic" onclick="document.getElementById('epic-${e.id}')?.scrollIntoView({behavior:'smooth',block:'start'})"><span class="nav-epic-num">${e.num}</span><span class="nav-epic-nm">${e.title}</span></div>`).join('');
+
+  const c=document.getElementById('roadmap-canvas');
+  let html=`<div class="rm-header">
+    <div class="rm-h1">Roadmapa · Onboarding B2B grupowy</div>
+    <div class="rm-h2">Cztery epiki produktowe wynikające z 17 zidentyfikowanych bolączek w obszarach <strong>terminów</strong>, <strong>tworzenia kursu</strong> i <strong>grupowania studentów</strong>. Cel biznesowy: <strong>umożliwić obsługę 40+ grup jednocześnie przez jednoosobowy zespół CC</strong>, żeby pivot na duże B2B (Kometika 150 osób, nowa firma 160 osób) nie rozbił się o fizyczne ograniczenia procesu.</div>
+  </div>`;
+
+  // EXEC SUMMARY with mini matrix
+  html+=`<div class="exec">
+    <div class="exec-lbl">Executive summary</div>
+    <div class="exec-problem">Dziś 20 grup = pół dnia pracy Zuzy dziennie. Przy 40 grupach to <strong>"musiałbym wrócić z całej roboty i się tylko tym zajmować"</strong> (Kuba). Bez zmiany procesu i narzędzi skalowanie na duże B2B fizycznie nie zadziała. Proponujemy 4 epiki — każdy rozwiązuje inny kawałek problemu, razem tworzą kompletny system.</div>
+    <div class="cmatrix">
+      <div class="cm-head"></div>
+      <div class="cm-head">Szybko · &lt; 2 mies.</div>
+      <div class="cm-head">Średnio — wolno · &gt; 2 mies.</div>
+
+      <div class="cm-rowlbl">Impact wysoki</div>
+      <div class="cm-cell">${miniChip(EPICS[0])}</div>
+      <div class="cm-cell">${miniChip(EPICS[1])}${miniChip(EPICS[2])}</div>
+
+      <div class="cm-rowlbl">Impact krytyczny</div>
+      <div class="cm-cell"><div class="cm-empty">(puste — nie istnieją "krytyczne rzeczy do zrobienia w miesiąc")</div></div>
+      <div class="cm-cell">${miniChip(EPICS[3])}</div>
+    </div>
+  </div>`;
+
+  // EPIC CARDS
+  EPICS.forEach(e=>{
+    html+=`<div class="epic-card" id="epic-${e.id}">
+      <div class="ec-top">
+        <div class="ec-num">${e.num}</div>
+        <div class="ec-titleblock">
+          <div class="ec-title">${e.title}</div>
+          <div class="ec-badges">
+            <span class="ec-badge bg-${e.tier}">${e.tierLbl}</span>
+            <span class="ec-badge" style="background:var(--surface2);color:var(--text2)">${e.items.length} ${e.items.length===1?'inicjatywa':'inicjatyw'}</span>
+          </div>
+          <div class="ec-tldr">${e.tldr}</div>
+        </div>
+      </div>
+
+      <div class="ec-story">
+        <div class="ec-story-lbl">Dlaczego</div>
+        <div class="ec-story-val">${e.why}</div>
+      </div>
+      <div class="ec-story">
+        <div class="ec-story-lbl">Co robimy</div>
+        <div class="ec-story-val">${e.what}</div>
+      </div>
+      <div class="ec-story">
+        <div class="ec-story-lbl">Kto widzi zmianę</div>
+        <div class="ec-story-val">${e.whoSees}</div>
+      </div>
+
+      <div class="ec-hero">
+        <div class="ec-hero-lbl">Jedna liczba do zapamiętania</div>
+        <div class="ec-hero-val">${e.oneNumber}</div>
+      </div>
+
+      <div class="ec-story">
+        <div class="ec-story-lbl">Koszt</div>
+        <div class="ec-story-val">${e.cost}</div>
+      </div>
+      <div class="ec-story">
+        <div class="ec-story-lbl">Ryzyka</div>
+        <div class="ec-story-val">${e.risks}</div>
+      </div>
+
+      <div class="ec-roles">
+        <div class="ec-roles-lbl">Perspektywa per rola</div>
+        <div class="role-row" data-role="ceo">
+          <span class="role-tag rt-ceo">CEO</span>
+          <div class="role-text">${e.roleFocus.ceo}</div>
+        </div>
+        <div class="role-row" data-role="cto">
+          <span class="role-tag rt-cto">CTO</span>
+          <div class="role-text">${e.roleFocus.cto}</div>
+        </div>
+        <div class="role-row" data-role="po">
+          <span class="role-tag rt-po">PO</span>
+          <div class="role-text">${e.roleFocus.po}</div>
+        </div>
+      </div>
+
+      <div class="ec-inits">
+        <div class="ec-inits-lbl">Inicjatywy składowe</div>
+        ${e.items.map(it=>`<div class="ec-init"><span class="ec-init-n">#${it.n}</span><span>${it.name}</span><span class="ec-init-t t-${it.tier}">${it.tier}</span></div>`).join('')}
+      </div>
+    </div>`;
+  });
+
+  // SEQUENCE
+  html+=`<div class="seq-card">
+    <div class="seq-title">Proponowana sekwencja wdrożenia</div>
+    <div class="seq-sub">dlaczego w tej kolejności, nie innej</div>
+    <div class="seq-step">
+      <div class="seq-num">01</div>
+      <div class="seq-body">
+        <div class="seq-name">Zacznij od Epiku 1 (School 2.0 dla grup) — teraz</div>
+        <div class="seq-why">Niskie ryzyko, najszybszy zwrot, odciąża Zuzę i Kubę z 70% rutyny. Bez tego żaden kolejny epik nie ruszy, bo nie ma zasobów w CC. To jest warunek wstępny dla wszystkiego innego.</div>
+      </div>
+    </div>
+    <div class="seq-step">
+      <div class="seq-num">02</div>
+      <div class="seq-body">
+        <div class="seq-name">Równolegle lub zaraz po: Epik 2 (Student Scheduling)</div>
+        <div class="seq-why">Rozwiązuje najbardziej widoczną dla studenta frustrację. Wymaga UX discovery, więc daj na to 2 tygodnie research zanim cokolwiek zbudujesz. Kometika = partner walidacyjny.</div>
+      </div>
+    </div>
+    <div class="seq-step">
+      <div class="seq-num">03</div>
+      <div class="seq-body">
+        <div class="seq-name">Po walidacji z klientami: Epik 3 (Coordinator Cockpit)</div>
+        <div class="seq-why">Największa inwestycja (8-12 tygodni), największe ryzyko. Nie wchodź bez discovery z minimum 3 koordynatorami — bo można zbudować narzędzie, którego nikt nie chce. To jest moment decyzji strategicznej: czy koordynator jest aktywnym uczestnikiem procesu.</div>
+      </div>
+    </div>
+    <div class="seq-step">
+      <div class="seq-num">04</div>
+      <div class="seq-body">
+        <div class="seq-name">Na końcu: Epik 4 (Auto-Grouping Engine)</div>
+        <div class="seq-why">Algorytm potrzebuje danych, których dziś nie zbieramy — ankiet preferencji (z Epiku 2) i danych HR (z Epiku 3). Budowanie go wcześniej = budowanie na fundamencie z fantazji. Pilot na Kometice po zakończeniu 1-3.</div>
+      </div>
+    </div>
+  </div>`;
+
+  c.innerHTML=html;
+  // respect current role filter
+  setRoleView(currentRole);
+}
+
+function miniChip(e){
+  return `<div class="cm-chip" onclick="document.getElementById('epic-${e.id}')?.scrollIntoView({behavior:'smooth',block:'start'})">
+    <span class="cm-num">${e.num}</span>
+    <span class="cm-name">${e.title}</span>
+  </div>`;
+}
+
+function renderComms(){
+  // Collect all comms from all sections
+  const allComms=[];
+  S.forEach(sec=>{
+    sec.nodes.forEach(n=>{
+      if(n.comms&&n.comms.length){
+        n.comms.forEach(c=>{
+          allComms.push({...c,secId:sec.id,secName:sec.name,nodeId:n.id,nodeName:n.name});
+        });
+      }
+    });
+  });
+
+  // Update sidebar counter
+  document.getElementById('comms-count').textContent=allComms.length;
+
+  // Filter
+  const filtered=allComms.filter(c=>{
+    if(commsFilter.seg!=='all'&&c.secId!==commsFilter.seg)return false;
+    if(commsFilter.type!=='all'){
+      if(commsFilter.type==='bug'&&c.status!=='bug')return false;
+      if(commsFilter.type==='manual'&&c.status!=='manual')return false;
+      if(commsFilter.type==='mail'&&(c.type!=='mail'||c.status==='bug'||c.status==='manual'))return false;
+      if(commsFilter.type==='sms'&&c.type!=='sms')return false;
+    }
+    return true;
+  });
+
+  // Group by secId
+  const bySec={};
+  filtered.forEach(c=>{
+    if(!bySec[c.secId])bySec[c.secId]={name:c.secName,items:[]};
+    bySec[c.secId].items.push(c);
+  });
+
+  // Render
+  const c=document.getElementById('comms-canvas');
+  let html=`<div class="comms-main">
+    <div class="cm-header">
+      <div class="cm-h1">Communication Map · maile, SMS-y i akcje CC</div>
+      <div class="cm-h2">Wszystkie komunikaty wysyłane w procesie onboardingu Fluentbe w jednym miejscu. Źródła: <strong>oficjalna procedura Justyny</strong> (stan docelowy), <strong>rozmowy z CC</strong> (stan rzeczywisty) oraz <strong>bugi/luki</strong> zidentyfikowane między jednym a drugim. Kliknij komunikat żeby przejść do kroku w Journey.</div>
+    </div>
+
+    <div class="cm-legend">
+      <div class="cm-leg-item"><span class="cm-leg-chip" style="background:var(--accent)">MAIL</span>automatyczny</div>
+      <div class="cm-leg-item"><span class="cm-leg-chip" style="background:#d97706">SMS</span>systemowy</div>
+      <div class="cm-leg-item"><span class="cm-leg-chip" style="background:var(--red)">BUG</span>błąd / niezgodne z procedurą</div>
+      <div class="cm-leg-item"><span class="cm-leg-chip" style="background:var(--purple)">RĘCZNE</span>akcja CC w kluczyku francuskim</div>
+    </div>`;
+
+  if(filtered.length===0){
+    html+=`<div style="padding:40px;text-align:center;color:var(--text3);font-size:13px">Brak komunikatów dla wybranych filtrów.</div>`;
+  }
+
+  const secOrder=['b2c-ai','b2c-ag','b2c-kids','b2c-ya','cc-time-sinks','b2b-ai','b2b-ag','b2b-new','b2b-cc-int','cx-contact'];
+  secOrder.forEach(sid=>{
+    if(!bySec[sid])return;
+    const sec=bySec[sid];
+    const bugCnt=sec.items.filter(i=>i.status==='bug').length;
+    html+=`<div class="cm-section">
+      <div class="cm-st">${sec.name} <span style="font-size:11px;color:var(--text3);font-weight:400">${sec.items.length} komunikat(ów)${bugCnt>0?` · <span style="color:var(--red)">${bugCnt} bug/luka</span>`:''}</span></div>
+      <div class="cm-table">
+        <div class="cm-row h">
+          <div>TYP</div>
+          <div>TEMAT · TRIGGER</div>
+          <div>ODBIORCA</div>
+          <div>CZĘSTOTLIWOŚĆ</div>
+          <div>STATUS</div>
+        </div>`;
+    sec.items.forEach(ci=>{
+      const tcls=ci.status==='bug'?'cmt-bug':ci.status==='manual'?'cmt-manual':ci.type==='sms'?'cmt-sms':'cmt-mail';
+      const tlbl=ci.status==='bug'?'BUG':ci.status==='manual'?'RĘCZNE':ci.type==='sms'?'SMS':'MAIL';
+      const stcls=ci.status==='bug'?'cm-st-bug':ci.status==='manual'?'cm-st-manual':ci.status==='missing'?'cm-st-missing':'cm-st-ok';
+      const stlbl=ci.status==='bug'?'BUG':ci.status==='manual'?'RĘCZNE':ci.status==='missing'?'LUKA':'OK';
+      html+=`<div class="cm-row" onclick="goToStep('${ci.secId}','${ci.nodeId}')" style="cursor:pointer">
+        <div><span class="cm-type-tag ${tcls}">${tlbl}</span></div>
+        <div class="cm-subj">${ci.subject}<span class="cms-tr">↳ ${ci.trigger||'—'} · krok: ${ci.nodeName}</span></div>
+        <div class="cm-recipient">${ci.recipient||'—'}</div>
+        <div class="cm-freq">${ci.frequency||'—'}</div>
+        <div><span class="cm-st-badge ${stcls}">${stlbl}</span></div>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+
+  html+=`</div>`;
+  c.innerHTML=html;
+}
+
+function goToStep(secId,nodeId){
+  setView('journey');
+  setTimeout(()=>{
+    document.getElementById('sec-'+secId)?.scrollIntoView({behavior:'smooth',block:'start'});
+    setTimeout(()=>od(nodeId),600);
+  },100);
+}
+
+renderAll();
+</script>
+</body>
+</html>
